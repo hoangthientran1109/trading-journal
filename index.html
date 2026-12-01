@@ -719,11 +719,6 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   <div class="weekly-grid" id="weeklyGrid"></div>
 </div>
 
-<div id="setup-wr" class="section">
-  <div class="section-title">Winrate by Setup</div>
-  <div id="setupBreakdown"></div>
-</div>
-
 <div id="calendar-section" class="section">
   <div class="section-title">PnL Calendar</div>
   <div class="cal-nav">
@@ -797,21 +792,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
 </div>
 
 <div id="form-section" class="section">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-    <div class="section-title" style="margin-bottom:0">New Trade</div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <label style="font-size:13px;color:var(--text-dim)">Strict</label>
-      <button class="cl-mode-btn" id="clModeBtn" onclick="toggleChecklistMode()" title="Toggle Strict/Soft mode">ON</button>
-    </div>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-    <span style="font-size:13px;color:var(--text-dim)">Pre-Trade Checklist</span>
-    <div style="display:flex;gap:4px">
-      <button class="action-btn" style="padding:2px 8px;font-size:12px" onclick="resetChecklist()" title="Reset checklist">&#8635;</button>
-      <button class="action-btn" style="padding:2px 8px;font-size:12px" onclick="openChecklistModal()" title="Manage checklists">&#9881;</button>
-    </div>
-  </div>
-  <div class="cl-wrap" id="checklistWrap"></div>
+  <div class="section-title">New Trade</div>
   <div class="form-row">
     <div class="form-group">
       <label>Date</label>
@@ -835,19 +816,14 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
     </div>
   </div>
   <div class="form-row">
-    <div class="form-group">
-      <label>Setup</label>
-      <div class="setup-dd-wrap">
-        <select id="tradeSetup"><option value="">Select...</option></select>
-        <div class="setup-dd-btns">
-          <button type="button" onclick="openSetupModal()" title="Manage setups">&#9881;</button>
-        </div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Entry</label>
-      <input type="text" id="tradeEntry" placeholder="e.g. 2350.50">
-    </div>
+    <div class="form-group"><label>Giá vào lệnh</label><input type="text" id="tradeEntry" placeholder="e.g. 2350.50"></div>
+    <div class="form-group"><label>Thời gian chốt lệnh</label><input type="time" id="tradeExitTime"></div>
+    <div class="form-group"><label>Giá chốt lệnh</label><input type="text" id="tradeExitPrice" placeholder="e.g. 2360.50"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Mô hình vào lệnh</label><input type="text" id="tradeEntryModel" placeholder="Ghi mô hình vào lệnh"></div>
+    <div class="form-group"><label>Cấu trúc/Khung thời gian vào lệnh</label><input type="text" id="tradeEntryStructure" placeholder="Ví dụ: BOS H1, CHOCH M15"></div>
+    <div class="form-group"><label>Tư duy</label><select id="tradeMindset"><option value="">Chọn...</option><option>Sóng hồi</option><option>Sóng điều chỉnh</option><option>Sóng tiếp diễn</option></select></div>
   </div>
   <div class="form-row">
     <div class="form-group">
@@ -869,6 +845,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
       <label>R Multiple</label>
       <input type="number" id="tradeR" placeholder="e.g. 2, -1" step="0.01">
     </div>
+    <div class="form-group"><label>Chấm điểm bản thân</label><select id="tradeSelfRating"><option value="">Chọn điểm</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
   </div>
 
 
@@ -885,6 +862,11 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
       <label>Rút kinh nghiệm</label>
       <textarea id="tradeLesson" placeholder="Bạn học được gì từ lệnh này?"></textarea>
     </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Tâm lý &amp; Trạng thái — Trước khi vào lệnh</label><textarea id="tradePsychologyBefore" placeholder="Ghi lại tâm lý và trạng thái..."></textarea></div>
+    <div class="form-group"><label>Tâm lý &amp; Trạng thái — Trong khi có lệnh</label><textarea id="tradePsychologyDuring" placeholder="Ghi lại tâm lý và trạng thái..."></textarea></div>
+    <div class="form-group"><label>Tâm lý &amp; Trạng thái — Sau khi chốt lệnh</label><textarea id="tradePsychologyAfter" placeholder="Ghi lại tâm lý và trạng thái..."></textarea></div>
   </div>
   <div class="form-row">
     <div class="form-group">
@@ -909,7 +891,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
           <th>Date</th>
           <th>Time</th>
           <th>Pair</th>
-          <th>Setup</th>
+          <th>Exit</th>
           <th class="hide-mobile">Entry</th>
           <th class="hide-mobile">Bias</th>
           <th>Result</th>
@@ -934,10 +916,6 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
     <button class="rp-pill" onclick="setReportFilter('all')">All</button>
   </div>
   <div class="rp-snapshot" id="rpSnapshot"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-    <div class="rp-table-wrap"><div class="rp-sub-title">Performance by Setup</div><div id="rpSetup"></div></div>
-    <div class="rp-table-wrap"><div class="rp-sub-title">Session Analysis</div><div id="rpSession"></div></div>
-  </div>
   <div class="rp-insights" id="rpInsights"></div>
 </div>
 
@@ -1768,37 +1746,6 @@ function updateWeekly() {
     '<div class="weekly-item"><div class="wl">Winrate</div><div class="wv ' + (wr >= 50 ? 'green' : 'red') + '">' + fmtPct(wr) + '</div></div>';
 }
 
-function updateSetupBreakdown() {
-  var trades = getFilteredTrades();
-  var setups = {};
-  trades.forEach(function(t) {
-    var s = t.setup || 'Unknown';
-    if (!setups[s]) setups[s] = { wins: 0, losses: 0, be: 0, pnl: 0 };
-    if (t.result === 'Win') setups[s].wins++;
-    else if (t.result === 'Loss') setups[s].losses++;
-    else setups[s].be++;
-    setups[s].pnl += calcPnl(t);
-  });
-  var html = '';
-  if (Object.keys(setups).length === 0) {
-    html = '<div style="color:var(--text);font-size:14px">No trades yet</div>';
-  }
-  for (var s in setups) {
-    var v = setups[s];
-    var tw = v.wins + v.losses;
-    var wr = tw > 0 ? (v.wins / tw) * 100 : 0;
-    var barColor = wr >= 50 ? 'green' : 'red';
-    var pct = Math.min(wr, 100);
-    html += '<div class="setup-row">' +
-      '<div class="setup-row-name">' + s + '</div>' +
-      '<div class="setup-row-bar"><div class="setup-row-fill ' + barColor + '" style="width:' + pct + '%"></div></div>' +
-      '<div class="setup-row-info">W:' + v.wins + ' L:' + v.losses + '</div>' +
-      '<div class="setup-row-pct" style="color:var(--' + barColor + ')">' + fmtPct(wr) + '</div>' +
-      '</div>';
-  }
-  document.getElementById('setupBreakdown').innerHTML = html;
-}
-
 function calPrev() {
   calMonth--;
   if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -2324,7 +2271,7 @@ function renderTable() {
       '<td>' + t.date + '</td>' +
       '<td>' + (t.time || '-') + '</td>' +
       '<td>' + (t.pair || '-') + '</td>' +
-      '<td>' + (t.setup || '-') + '</td>' +
+      '<td>' + (t.exitTime || t.exitPrice ? (t.exitTime || '-') + (t.exitPrice ? '<br>' + t.exitPrice : '') : '-') + '</td>' +
       '<td class="hide-mobile">' + (t.entry || '-') + '</td>' +
       '<td class="hide-mobile bias-' + (t.bias || '').toLowerCase() + '">' + (t.bias || '-') + '</td>' +
       '<td class="res-' + (t.result || '').toLowerCase() + '">' + t.result + '</td>' +
@@ -2345,14 +2292,11 @@ function refreshAll() {
   try { updateDashboard(); } catch(e) {}
   try { updateProfitRisk(); } catch(e) {}
   try { updateWeekly(); } catch(e) {}
-  try { updateSetupBreakdown(); } catch(e) {}
   try { updateCalendar(); } catch(e) {}
   try { drawEquityCurve(); } catch(e) {}
   try { drawMonthlyPnl(); } catch(e) {}
   try { renderTable(); } catch(e) {}
-  try { populateSetupDropdown(); } catch(e) {}
   try { updateQuoteDisplay(); } catch(e) {}
-  try { renderChecklist(); } catch(e) {}
   try { updateReport(); } catch(e) {}
 }
 
@@ -2447,8 +2391,16 @@ function saveTrade() {
   if (ampm === 'AM' && h === 12) h = 0;
   var time = (h < 10 ? '0' : '') + h + ':' + m;
   var pair = document.getElementById('tradePair').value.trim();
-  var setup = document.getElementById('tradeSetup').value;
   var entry = document.getElementById('tradeEntry').value.trim();
+  var exitTime = document.getElementById('tradeExitTime').value;
+  var exitPrice = document.getElementById('tradeExitPrice').value.trim();
+  var entryModel = document.getElementById('tradeEntryModel').value.trim();
+  var entryStructure = document.getElementById('tradeEntryStructure').value.trim();
+  var mindset = document.getElementById('tradeMindset').value;
+  var psychologyBefore = document.getElementById('tradePsychologyBefore').value.trim();
+  var psychologyDuring = document.getElementById('tradePsychologyDuring').value.trim();
+  var psychologyAfter = document.getElementById('tradePsychologyAfter').value.trim();
+  var selfRating = document.getElementById('tradeSelfRating').value;
   var r = parseFloat(document.getElementById('tradeR').value);
   var entryReason = document.getElementById('tradeEntryReason').value.trim();
   var exitReason = document.getElementById('tradeExitReason').value.trim();
@@ -2457,22 +2409,9 @@ function saveTrade() {
 
   if (!date) { showToast('Date required', 'error'); return; }
   if (new Date(date) > new Date()) { showToast('Cannot add future trades', 'error'); return; }
-  if (!setup) { showToast('Select Setup', 'error'); return; }
   if (!currentBias) { showToast('Select Bias', 'error'); return; }
   if (!currentResult) { showToast('Select Result', 'error'); return; }
   if (isNaN(r)) { showToast('Enter R Multiple', 'error'); return; }
-
-  if (!isChecklistComplete()) {
-    if (data.checklistMode === 'strict') {
-      showToast('Checklist incomplete — this trade may be low quality', 'error');
-      renderChecklist();
-      var unchecked = document.querySelectorAll('.cl-item:not(.checked)');
-      unchecked.forEach(function(el) { el.classList.add('missing'); });
-      return;
-    } else {
-      showToast('Checklist incomplete — proceed with caution', 'info');
-    }
-  }
 
   var ic2 = data.initialCapital || 0;
   var dailyLossPct2 = data.dailyLossLimit || 0;
@@ -2498,8 +2437,16 @@ function saveTrade() {
       data.trades[idx].date = date;
       data.trades[idx].time = time;
       data.trades[idx].pair = pair;
-      data.trades[idx].setup = setup;
       data.trades[idx].entry = entry;
+      data.trades[idx].exitTime = exitTime;
+      data.trades[idx].exitPrice = exitPrice;
+      data.trades[idx].entryModel = entryModel;
+      data.trades[idx].entryStructure = entryStructure;
+      data.trades[idx].mindset = mindset;
+      data.trades[idx].psychologyBefore = psychologyBefore;
+      data.trades[idx].psychologyDuring = psychologyDuring;
+      data.trades[idx].psychologyAfter = psychologyAfter;
+      data.trades[idx].selfRating = selfRating;
       data.trades[idx].bias = currentBias;
       data.trades[idx].result = currentResult;
       data.trades[idx].rMultiple = r;
@@ -2507,21 +2454,22 @@ function saveTrade() {
       data.trades[idx].exitReason = exitReason;
       data.trades[idx].lesson = lesson;
       data.trades[idx].chartLink = chartLink;
-      data.trades[idx].checklist = isChecklistComplete();
     }
     editingId = null;
     showToast('Trade updated', 'success');
   } else {
     var maxId = data.trades.reduce(function(m, t) { return Math.max(m, t.id); }, 0);
     data.trades.push({
-      id: maxId + 1, date: date, time: time, pair: pair, setup: setup,
+      id: maxId + 1, date: date, time: time, pair: pair,
+      exitTime: exitTime, exitPrice: exitPrice, entryModel: entryModel, entryStructure: entryStructure,
+      mindset: mindset, psychologyBefore: psychologyBefore, psychologyDuring: psychologyDuring,
+      psychologyAfter: psychologyAfter, selfRating: selfRating,
       entry: entry, bias: currentBias, result: currentResult,
-      rMultiple: r, entryReason: entryReason, exitReason: exitReason, lesson: lesson, chartLink: chartLink, checklist: isChecklistComplete()
+      rMultiple: r, entryReason: entryReason, exitReason: exitReason, lesson: lesson, chartLink: chartLink
     });
     showToast('Trade saved', 'success');
   }
   save();
-  currentChecklistState = currentChecklistState.map(function() { return false; });
   resetForm();
   refreshAll();
 }
@@ -2530,8 +2478,16 @@ function resetForm() {
   document.getElementById('tradeDate').value = new Date().toISOString().split('T')[0];
   setTimeNow();
   document.getElementById('tradePair').value = '';
-  document.getElementById('tradeSetup').value = '';
   document.getElementById('tradeEntry').value = '';
+  document.getElementById('tradeExitTime').value = '';
+  document.getElementById('tradeExitPrice').value = '';
+  document.getElementById('tradeEntryModel').value = '';
+  document.getElementById('tradeEntryStructure').value = '';
+  document.getElementById('tradeMindset').value = '';
+  document.getElementById('tradePsychologyBefore').value = '';
+  document.getElementById('tradePsychologyDuring').value = '';
+  document.getElementById('tradePsychologyAfter').value = '';
+  document.getElementById('tradeSelfRating').value = '';
   document.getElementById('tradeR').value = '';
   document.getElementById('tradeEntryReason').value = '';
   document.getElementById('tradeExitReason').value = '';
@@ -2545,7 +2501,6 @@ function resetForm() {
   var rb = document.getElementById('resultGroup').querySelectorAll('button');
   rb[0].className = ''; rb[1].className = ''; rb[2].className = '';
   document.getElementById('saveTradeBtn').textContent = 'Save Trade';
-  renderChecklist();
 }
 
 var currentChecklistState = [];
@@ -3097,8 +3052,16 @@ function editTrade(id) {
   document.getElementById('tradeMinute').value = tp[1] || '00';
   document.getElementById('tradeAmPm').value = ampm;
   document.getElementById('tradePair').value = t.pair || '';
-  document.getElementById('tradeSetup').value = t.setup || '';
   document.getElementById('tradeEntry').value = t.entry || '';
+  document.getElementById('tradeExitTime').value = t.exitTime || '';
+  document.getElementById('tradeExitPrice').value = t.exitPrice || '';
+  document.getElementById('tradeEntryModel').value = t.entryModel || '';
+  document.getElementById('tradeEntryStructure').value = t.entryStructure || '';
+  document.getElementById('tradeMindset').value = t.mindset || '';
+  document.getElementById('tradePsychologyBefore').value = t.psychologyBefore || '';
+  document.getElementById('tradePsychologyDuring').value = t.psychologyDuring || '';
+  document.getElementById('tradePsychologyAfter').value = t.psychologyAfter || '';
+  document.getElementById('tradeSelfRating').value = t.selfRating || '';
   document.getElementById('tradeR').value = t.rMultiple;
   document.getElementById('tradeEntryReason').value = t.entryReason || '';
   document.getElementById('tradeExitReason').value = t.exitReason || '';
@@ -3106,13 +3069,6 @@ function editTrade(id) {
   document.getElementById('tradeChartLink').value = t.chartLink || '';
   setBias(t.bias);
   setResult(t.result);
-
-  var items = getActiveChecklist();
-  var saved = Array.isArray(t.checklist) ? t.checklist : [];
-  if (!items.length) { currentChecklistState = []; }
-  else if (saved.length === items.length) { currentChecklistState = saved.slice(); }
-  else { currentChecklistState = items.map(function() { return true; }); }
-  renderChecklist();
 
   document.getElementById('saveTradeBtn').textContent = 'Update Trade';
   document.getElementById('form-section').scrollIntoView({ behavior: 'smooth' });
@@ -3125,9 +3081,9 @@ function csvEscape(value) {
 
 function exportCSV() {
   if (data.trades.length === 0) { showToast('No trades to export', 'error'); return; }
-  var rows = [['ID','Date','Time','Pair','Setup','Entry','Bias','Result','R Multiple','PnL','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Chart Link','Checklist']];
+  var rows = [['ID','Date','Time','Exit Time','Pair','Setup','Entry','Exit Price','Entry Model','Entry Structure','Mindset','Bias','Result','R Multiple','PnL','Before Trade Psychology','During Trade Psychology','After Trade Psychology','Self Rating','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Chart Link','Checklist']];
   data.trades.forEach(function(t) {
-    rows.push([t.id, t.date, t.time || '', t.pair || '', t.setup || '', t.entry || '', t.bias || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.entryReason || '', t.exitReason || '', t.lesson || '', t.chartLink || '', t.checklist ? 'Yes' : 'No']);
+    rows.push([t.id, t.date, t.time || '', t.exitTime || '', t.pair || '', t.setup || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.bias || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.selfRating || '', t.entryReason || '', t.exitReason || '', t.lesson || '', t.chartLink || '', t.checklist ? 'Yes' : 'No']);
   });
   var csv = rows.map(function(row) { return row.map(csvEscape).join(','); }).join('\r\n');
   var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
@@ -3176,10 +3132,19 @@ document.getElementById('csvFileInput').addEventListener('change', function(e) {
         var trade = {
           id: maxId + 1,
           date: c[col('Date')] || '',
-          time: c[col('Time')] || '',
+          time: c[col('Time')] || c[col('Entry Time')] || '',
+          exitTime: col('Exit Time') >= 0 ? (c[col('Exit Time')] || '') : '',
           pair: c[col('Pair')] || '',
           setup: c[col('Setup')] || '',
           entry: c[col('Entry')] || '',
+          exitPrice: c[col('Exit Price')] || '',
+          entryModel: c[col('Entry Model')] || '',
+          entryStructure: c[col('Entry Structure')] || '',
+          mindset: c[col('Mindset')] || '',
+          psychologyBefore: c[col('Before Trade Psychology')] || '',
+          psychologyDuring: c[col('During Trade Psychology')] || '',
+          psychologyAfter: c[col('After Trade Psychology')] || '',
+          selfRating: c[col('Self Rating')] || '',
           bias: c[col('Bias')] || '',
           result: c[col('Result')] || '',
           rMultiple: parseFloat(c[col('R Multiple')]),
@@ -3273,11 +3238,7 @@ document.getElementById('dailyLossLimit').addEventListener('input', function() {
 document.getElementById('dailyLossLimit').addEventListener('blur', function() { refreshAll(); });
 
 document.getElementById('filterMonth').addEventListener('change', function() {
-  updateDashboard(); updateProfitRisk(); updateSetupBreakdown(); updateCalendar(); drawEquityCurve(); renderTable();
-});
-
-document.getElementById('tradeSetup').addEventListener('change', function() {
-  renderChecklist();
+  updateDashboard(); updateProfitRisk(); updateCalendar(); drawEquityCurve(); renderTable();
 });
 
 document.addEventListener('keydown', function(e) {
@@ -3288,19 +3249,6 @@ document.addEventListener('keydown', function(e) {
 window.addEventListener('resize', function() { drawEquityCurve(); drawMonthlyPnl(); });
 
 var reportFilter = 'month';
-
-function getSession(time) {
-  if (!time) return 'Unknown';
-  var hour = parseInt(time.split(':')[0]);
-  var offset = new Date().getTimezoneOffset() / 60;
-  var utcHour = hour + offset;
-  if (utcHour < 0) utcHour += 24;
-  if (utcHour >= 24) utcHour -= 24;
-  if (utcHour >= 0 && utcHour < 7) return 'Asia';
-  if (utcHour >= 7 && utcHour < 13) return 'London';
-  if (utcHour >= 13 && utcHour < 21) return 'New York';
-  return 'Off-hours';
-}
 
 function filterReportTrades(trades, filterType) {
   var now = new Date();
@@ -3369,33 +3317,11 @@ function calculateExpectancy(trades) {
   return (wr * avgWin) - ((1 - wr) * avgLoss);
 }
 
-function groupBySetup(trades) {
-  var groups = {};
-  trades.forEach(function(t) {
-    var s = t.setup || 'Unknown';
-    if (!groups[s]) groups[s] = [];
-    groups[s].push(t);
-  });
-  return groups;
-}
-
-function groupBySession(trades) {
-  var groups = { Asia: [], London: [], 'New York': [], 'Off-hours': [], Unknown: [] };
-  trades.forEach(function(t) {
-    var s = getSession(t.time);
-    if (!groups[s]) groups[s] = [];
-    groups[s].push(t);
-  });
-  return groups;
-}
-
 function updateReport() {
   var trades = filterReportTrades(data.trades, reportFilter);
   var el = document.getElementById('rpSnapshot');
   if (trades.length === 0) {
     el.innerHTML = '<div style="color:var(--text-dim);font-size:14px;padding:10px 0">No trades in this period</div>';
-    document.getElementById('rpSetup').innerHTML = '';
-    document.getElementById('rpSession').innerHTML = '';
     document.getElementById('rpInsights').innerHTML = '';
     return;
   }
@@ -3413,56 +3339,10 @@ function updateReport() {
   h += '<div class="rp-card"><div class="rp-card-label">Expectancy</div><div class="rp-card-val ' + (exp > 0 ? 'green' : (exp < 0 ? 'red' : 'gold')) + '">' + (exp > 0 ? '+' : '') + exp.toFixed(2) + 'R</div></div>';
   el.innerHTML = h;
 
-  var setupGroups = groupBySetup(trades);
-  var setupH = '<table class="rp-tbl"><thead><tr><th>Setup</th><th>Trades</th><th>Winrate</th><th>PnL</th></tr></thead><tbody>';
-  var sortedSetups = Object.keys(setupGroups).sort(function(a, b) {
-    var pa = 0, pb = 0;
-    setupGroups[a].forEach(function(t) { pa += calcPnl(t); });
-    setupGroups[b].forEach(function(t) { pb += calcPnl(t); });
-    return pb - pa;
-  });
-  sortedSetups.forEach(function(s) {
-    var st = setupGroups[s];
-    var spnl = 0; st.forEach(function(t) { spnl += calcPnl(t); });
-    var swr = calculateWinrate(st);
-    setupH += '<tr><td style="color:var(--gold)">' + s + '</td><td>' + st.length + '</td><td style="color:' + (swr >= 50 ? 'var(--green)' : 'var(--red)') + '">' + fmtPct(swr) + '</td><td style="color:' + (spnl >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (spnl >= 0 ? '+' : '') + fmtMoney(spnl) + '</td></tr>';
-  });
-  setupH += '</tbody></table>';
-  document.getElementById('rpSetup').innerHTML = setupH;
-
-  var sessionGroups = groupBySession(trades);
-  var sessionH = '<table class="rp-tbl"><thead><tr><th>Session</th><th>Trades</th><th>Winrate</th><th>PnL</th></tr></thead><tbody>';
-  ['Asia','London','New York','Off-hours'].forEach(function(s) {
-    var st = sessionGroups[s] || [];
-    if (st.length === 0) return;
-    var spnl = 0; st.forEach(function(t) { spnl += calcPnl(t); });
-    var swr = calculateWinrate(st);
-    sessionH += '<tr><td style="color:var(--gold)">' + s + '</td><td>' + st.length + '</td><td style="color:' + (swr >= 50 ? 'var(--green)' : 'var(--red)') + '">' + fmtPct(swr) + '</td><td style="color:' + (spnl >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (spnl >= 0 ? '+' : '') + fmtMoney(spnl) + '</td></tr>';
-  });
-  sessionH += '</tbody></table>';
-  document.getElementById('rpSession').innerHTML = sessionH;
-
   var insights = [];
   if (rr > 0 && rr < 1) insights.push({ type: 'warn', icon: '\u26A0', text: 'Risk:Reward too low (' + rr.toFixed(2) + '). Winners are smaller than losers on average.' });
   if (exp < 0) insights.push({ type: 'bad', icon: '\u2716', text: 'Negative expectancy (' + exp.toFixed(2) + 'R). Your strategy is losing money on average.' });
   if (wr >= 60 && netPnl < 0) insights.push({ type: 'bad', icon: '\u2716', text: 'High winrate but negative PnL. Poor risk management — losses too large.' });
-  sortedSetups.forEach(function(s) {
-    var st = setupGroups[s];
-    var spnl = 0; st.forEach(function(t) { spnl += calcPnl(t); });
-    if (st.length >= 3 && spnl > 0 && (spnl / Math.max(1, Math.abs(netPnl))) > 0.6) {
-      insights.push({ type: 'good', icon: '\u2714', text: '"' + s + '" is your best setup (' + fmtMoney(spnl) + '). Focus here.' });
-    }
-    if (st.length >= 3 && spnl < 0) {
-      insights.push({ type: 'warn', icon: '\u26A0', text: '"' + s + '" is losing (' + fmtMoney(spnl) + '). Review or avoid.' });
-    }
-  });
-  ['Asia','London','New York'].forEach(function(s) {
-    var st = sessionGroups[s] || [];
-    var spnl = 0; st.forEach(function(t) { spnl += calcPnl(t); });
-    if (st.length >= 3 && spnl < 0) {
-      insights.push({ type: 'warn', icon: '\u26A0', text: 'Losing in ' + s + ' session (' + fmtMoney(spnl) + '). Consider avoiding it.' });
-    }
-  });
   var w = 0, l = 0, streak = 0, maxLossStreak = 0;
   trades.forEach(function(t) {
     if (t.result === 'Loss') { l++; streak++; if (streak > maxLossStreak) maxLossStreak = streak; }
@@ -3589,7 +3469,6 @@ try { populateTimeSelects(); } catch(e) {}
 try { setTimeNow(); } catch(e) {}
 try { setupEcDrag(); } catch(e) {}
 try { setupMpDrag(); } catch(e) {}
-try { renderChecklist(); } catch(e) {}
 refreshAll();
 
 
