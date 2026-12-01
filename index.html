@@ -799,7 +799,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
       <input type="date" id="tradeDate">
     </div>
     <div class="form-group">
-      <label>Time</label>
+      <label>Thời gian vào lệnh</label>
       <div class="time-picker" id="tradeTimeWrap">
         <select id="tradeHour" class="dd"></select>
         <span class="time-sep">:</span>
@@ -817,7 +817,14 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   </div>
   <div class="form-row">
     <div class="form-group"><label>Giá vào lệnh</label><input type="text" id="tradeEntry" placeholder="e.g. 2350.50"></div>
-    <div class="form-group"><label>Thời gian chốt lệnh</label><input type="time" id="tradeExitTime"></div>
+    <div class="form-group">
+      <label>Thời gian chốt lệnh</label>
+      <div class="time-picker" id="tradeExitTimeWrap">
+        <select id="tradeExitHour" class="dd"></select><span class="time-sep">:</span>
+        <select id="tradeExitMinute" class="dd"></select>
+        <select id="tradeExitAmPm" class="dd"><option value="AM">AM</option><option value="PM">PM</option></select>
+      </div>
+    </div>
     <div class="form-group"><label>Giá chốt lệnh</label><input type="text" id="tradeExitPrice" placeholder="e.g. 2360.50"></div>
   </div>
   <div class="form-row">
@@ -846,6 +853,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
       <input type="number" id="tradeR" placeholder="e.g. 2, -1" step="0.01">
     </div>
     <div class="form-group"><label>Chấm điểm bản thân</label><select id="tradeSelfRating"><option value="">Chọn điểm</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+    <div class="form-group"><label>Tuân thủ kế hoạch</label><select id="tradePlanCompliance"><option value="">Chọn...</option><option>Có</option><option>Không</option></select></div>
   </div>
 
 
@@ -882,7 +890,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   <div class="action-bar">
     <button class="action-btn" onclick="exportCSV()">Export CSV</button>
     <button class="action-btn" onclick="importCSV()">Import CSV</button>
-    <button class="action-btn danger" onclick="resetAll()">Reset All</button>
+    <button class="action-btn danger" onclick="resetAll()">Xóa lịch sử trade</button>
   </div>
   <div style="overflow-x:auto">
     <table class="trade-tbl" id="tradeTable">
@@ -2384,15 +2392,10 @@ function saveTrade() {
   if (!rp || rp <= 0) { showToast('Set Risk % first', 'error'); return; }
 
   var date = document.getElementById('tradeDate').value;
-  var h = parseInt(document.getElementById('tradeHour').value);
-  var m = document.getElementById('tradeMinute').value;
-  var ampm = document.getElementById('tradeAmPm').value;
-  if (ampm === 'PM' && h !== 12) h += 12;
-  if (ampm === 'AM' && h === 12) h = 0;
-  var time = (h < 10 ? '0' : '') + h + ':' + m;
+  var time = readTimePicker('trade');
   var pair = document.getElementById('tradePair').value.trim();
   var entry = document.getElementById('tradeEntry').value.trim();
-  var exitTime = document.getElementById('tradeExitTime').value;
+  var exitTime = readTimePicker('tradeExit');
   var exitPrice = document.getElementById('tradeExitPrice').value.trim();
   var entryModel = document.getElementById('tradeEntryModel').value.trim();
   var entryStructure = document.getElementById('tradeEntryStructure').value.trim();
@@ -2401,6 +2404,7 @@ function saveTrade() {
   var psychologyDuring = document.getElementById('tradePsychologyDuring').value.trim();
   var psychologyAfter = document.getElementById('tradePsychologyAfter').value.trim();
   var selfRating = document.getElementById('tradeSelfRating').value;
+  var planCompliance = document.getElementById('tradePlanCompliance').value;
   var r = parseFloat(document.getElementById('tradeR').value);
   var entryReason = document.getElementById('tradeEntryReason').value.trim();
   var exitReason = document.getElementById('tradeExitReason').value.trim();
@@ -2447,6 +2451,7 @@ function saveTrade() {
       data.trades[idx].psychologyDuring = psychologyDuring;
       data.trades[idx].psychologyAfter = psychologyAfter;
       data.trades[idx].selfRating = selfRating;
+      data.trades[idx].planCompliance = planCompliance;
       data.trades[idx].bias = currentBias;
       data.trades[idx].result = currentResult;
       data.trades[idx].rMultiple = r;
@@ -2463,7 +2468,7 @@ function saveTrade() {
       id: maxId + 1, date: date, time: time, pair: pair,
       exitTime: exitTime, exitPrice: exitPrice, entryModel: entryModel, entryStructure: entryStructure,
       mindset: mindset, psychologyBefore: psychologyBefore, psychologyDuring: psychologyDuring,
-      psychologyAfter: psychologyAfter, selfRating: selfRating,
+      psychologyAfter: psychologyAfter, selfRating: selfRating, planCompliance: planCompliance,
       entry: entry, bias: currentBias, result: currentResult,
       rMultiple: r, entryReason: entryReason, exitReason: exitReason, lesson: lesson, chartLink: chartLink
     });
@@ -2479,7 +2484,7 @@ function resetForm() {
   setTimeNow();
   document.getElementById('tradePair').value = '';
   document.getElementById('tradeEntry').value = '';
-  document.getElementById('tradeExitTime').value = '';
+  setTimePicker('tradeExit', '');
   document.getElementById('tradeExitPrice').value = '';
   document.getElementById('tradeEntryModel').value = '';
   document.getElementById('tradeEntryStructure').value = '';
@@ -2488,6 +2493,7 @@ function resetForm() {
   document.getElementById('tradePsychologyDuring').value = '';
   document.getElementById('tradePsychologyAfter').value = '';
   document.getElementById('tradeSelfRating').value = '';
+  document.getElementById('tradePlanCompliance').value = '';
   document.getElementById('tradeR').value = '';
   document.getElementById('tradeEntryReason').value = '';
   document.getElementById('tradeExitReason').value = '';
@@ -3044,16 +3050,10 @@ function editTrade(id) {
   if (!t) return;
   editingId = id;
   document.getElementById('tradeDate').value = t.date;
-  var tp = (t.time || '09:00').split(':');
-  var th = parseInt(tp[0]);
-  var ampm = th >= 12 ? 'PM' : 'AM';
-  var h12 = th % 12; if (h12 === 0) h12 = 12;
-  document.getElementById('tradeHour').value = (h12 < 10 ? '0' : '') + h12;
-  document.getElementById('tradeMinute').value = tp[1] || '00';
-  document.getElementById('tradeAmPm').value = ampm;
+  setTimePicker('trade', t.time || '09:00');
   document.getElementById('tradePair').value = t.pair || '';
   document.getElementById('tradeEntry').value = t.entry || '';
-  document.getElementById('tradeExitTime').value = t.exitTime || '';
+  setTimePicker('tradeExit', t.exitTime || '');
   document.getElementById('tradeExitPrice').value = t.exitPrice || '';
   document.getElementById('tradeEntryModel').value = t.entryModel || '';
   document.getElementById('tradeEntryStructure').value = t.entryStructure || '';
@@ -3062,6 +3062,7 @@ function editTrade(id) {
   document.getElementById('tradePsychologyDuring').value = t.psychologyDuring || '';
   document.getElementById('tradePsychologyAfter').value = t.psychologyAfter || '';
   document.getElementById('tradeSelfRating').value = t.selfRating || '';
+  document.getElementById('tradePlanCompliance').value = t.planCompliance || '';
   document.getElementById('tradeR').value = t.rMultiple;
   document.getElementById('tradeEntryReason').value = t.entryReason || '';
   document.getElementById('tradeExitReason').value = t.exitReason || '';
@@ -3081,9 +3082,9 @@ function csvEscape(value) {
 
 function exportCSV() {
   if (data.trades.length === 0) { showToast('No trades to export', 'error'); return; }
-  var rows = [['ID','Date','Time','Exit Time','Pair','Setup','Entry','Exit Price','Entry Model','Entry Structure','Mindset','Bias','Result','R Multiple','PnL','Before Trade Psychology','During Trade Psychology','After Trade Psychology','Self Rating','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Chart Link','Checklist']];
+  var rows = [['ID','Date','Entry Time','Exit Time','Pair','Setup','Entry Price','Exit Price','Entry Model','Entry Structure/Timeframe','Mindset','Bias','Result','R Multiple','PnL','Self Rating','Plan Compliance','Before Trade Psychology','During Trade Psychology','After Trade Psychology','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Chart Link','Checklist']];
   data.trades.forEach(function(t) {
-    rows.push([t.id, t.date, t.time || '', t.exitTime || '', t.pair || '', t.setup || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.bias || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.selfRating || '', t.entryReason || '', t.exitReason || '', t.lesson || '', t.chartLink || '', t.checklist ? 'Yes' : 'No']);
+    rows.push([t.id, t.date, t.time || '', t.exitTime || '', t.pair || '', t.setup || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.bias || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.selfRating || '', t.planCompliance || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.entryReason || '', t.exitReason || '', t.lesson || '', t.chartLink || '', t.checklist ? 'Yes' : 'No']);
   });
   var csv = rows.map(function(row) { return row.map(csvEscape).join(','); }).join('\r\n');
   var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
@@ -3136,15 +3137,16 @@ document.getElementById('csvFileInput').addEventListener('change', function(e) {
           exitTime: col('Exit Time') >= 0 ? (c[col('Exit Time')] || '') : '',
           pair: c[col('Pair')] || '',
           setup: c[col('Setup')] || '',
-          entry: c[col('Entry')] || '',
+          entry: c[col('Entry Price')] || c[col('Entry')] || '',
           exitPrice: c[col('Exit Price')] || '',
           entryModel: c[col('Entry Model')] || '',
-          entryStructure: c[col('Entry Structure')] || '',
+          entryStructure: c[col('Entry Structure/Timeframe')] || c[col('Entry Structure')] || '',
           mindset: c[col('Mindset')] || '',
           psychologyBefore: c[col('Before Trade Psychology')] || '',
           psychologyDuring: c[col('During Trade Psychology')] || '',
           psychologyAfter: c[col('After Trade Psychology')] || '',
           selfRating: c[col('Self Rating')] || '',
+          planCompliance: c[col('Plan Compliance')] || '',
           bias: c[col('Bias')] || '',
           result: c[col('Result')] || '',
           rMultiple: parseFloat(c[col('R Multiple')]),
@@ -3172,34 +3174,14 @@ document.getElementById('csvFileInput').addEventListener('change', function(e) {
   e.target.value = '';
 });
 function resetAll() {
-  showConfirm('Delete ALL data?', function(yes) {
+  showConfirm('Xóa toàn bộ lịch sử trade?', function(yes) {
     if (!yes) return;
-    showConfirm('REALLY sure? Everything will be gone.', function(yes2) {
-      if (!yes2) return;
-      localStorage.removeItem('tradingJournal');
-      dailyPlanDirty = false;
-      data = { initialCapital: 0, riskPercent: 0, profitGoalPct: 0, maxLossPct: 0, checklistMode: 'strict', setupChecklists: { 'default': [
-        { text: 'Market trend identified' },
-        { text: 'Valid setup (OB / FVG / liquidity)' },
-        { text: 'Clear entry model (CHOCH / confirmation)' },
-        { text: 'Risk within allowed % per trade' },
-        { text: 'NOT near high-impact news' },
-        { text: 'Emotional state stable (no FOMO / revenge)' }
-      ]}, dailyRoutine: [
-        { text: 'Review market overview & news' },
-        { text: 'Check economic calendar' },
-        { text: 'Identify key levels (S/R)' },
-        { text: 'Mark trade setups on chart' },
-        { text: 'Set alerts for entry zones' },
-        { text: 'Review open positions' }
-      ], dailyPlans: {}, investorGalleryCustom: [], investorGalleryEdits: {}, trades: [], setups: [], quotes: ['"Discipline is the bridge between goals and achievement."'], currentQuoteIdx: 0, portfolio: [] };
-      resetForm();
-      loadCustomInvestorItems();
-      renderInvestorGallery(0, true);
-      renderDailyPlan();
-      refreshAll();
-      showToast('All data reset', 'info');
-    });
+    data.trades = [];
+    editingId = null;
+    save();
+    resetForm();
+    refreshAll();
+    showToast('Trade history cleared', 'info');
   });
 }
 
@@ -3363,18 +3345,49 @@ function updateReport() {
 function populateTimeSelects() {
   var hSel = document.getElementById('tradeHour');
   var mSel = document.getElementById('tradeMinute');
+  var exitHSel = document.getElementById('tradeExitHour');
+  var exitMSel = document.getElementById('tradeExitMinute');
+  var exitHourBlank = document.createElement('option'); exitHourBlank.value = ''; exitHourBlank.textContent = '--'; exitHSel.appendChild(exitHourBlank);
+  var exitMinuteBlank = document.createElement('option'); exitMinuteBlank.value = ''; exitMinuteBlank.textContent = '--'; exitMSel.appendChild(exitMinuteBlank);
   for (var h = 1; h <= 12; h++) {
     var opt = document.createElement('option');
     opt.value = (h < 10 ? '0' : '') + h;
     opt.textContent = (h < 10 ? '0' : '') + h;
     hSel.appendChild(opt);
+    var exitOpt = document.createElement('option'); exitOpt.value = opt.value; exitOpt.textContent = opt.textContent; exitHSel.appendChild(exitOpt);
   }
-  for (var m = 0; m < 60; m += 5) {
+  for (var m = 0; m < 60; m++) {
     var opt2 = document.createElement('option');
     opt2.value = (m < 10 ? '0' : '') + m;
     opt2.textContent = (m < 10 ? '0' : '') + m;
     mSel.appendChild(opt2);
+    var exitOpt2 = document.createElement('option'); exitOpt2.value = opt2.value; exitOpt2.textContent = opt2.textContent; exitMSel.appendChild(exitOpt2);
   }
+}
+
+function readTimePicker(prefix) {
+  var hour = document.getElementById(prefix + 'Hour').value;
+  var minute = document.getElementById(prefix + 'Minute').value;
+  if (!hour || !minute) return '';
+  var h = parseInt(hour, 10);
+  var ampm = document.getElementById(prefix + 'AmPm').value;
+  if (ampm === 'PM' && h !== 12) h += 12;
+  if (ampm === 'AM' && h === 12) h = 0;
+  return (h < 10 ? '0' : '') + h + ':' + minute;
+}
+
+function setTimePicker(prefix, time) {
+  var hourEl = document.getElementById(prefix + 'Hour');
+  var minuteEl = document.getElementById(prefix + 'Minute');
+  var ampmEl = document.getElementById(prefix + 'AmPm');
+  if (!time) { hourEl.value = ''; minuteEl.value = ''; ampmEl.value = 'AM'; return; }
+  var parts = time.split(':');
+  var h24 = parseInt(parts[0], 10);
+  var ampm = h24 >= 12 ? 'PM' : 'AM';
+  var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+  hourEl.value = (h12 < 10 ? '0' : '') + h12;
+  minuteEl.value = parts[1] || '00';
+  ampmEl.value = ampm;
 }
 
 function setTimeNow() {
@@ -3386,6 +3399,7 @@ function setTimeNow() {
   document.getElementById('tradeHour').value = (h12 < 10 ? '0' : '') + h12;
   document.getElementById('tradeMinute').value = (m < 10 ? '0' : '') + m;
   document.getElementById('tradeAmPm').value = ampm;
+  setTimePicker('tradeExit', '');
 }
 
 function updateCalmHorizon() {
@@ -3585,7 +3599,9 @@ fbAuth.onAuthStateChanged(function(user) {
     });
   }
   function initSectionCapture() {
-    document.querySelectorAll('.section').forEach(function(section) {
+    var section = document.getElementById('daily-plan-section');
+    if (!section) return;
+    [section].forEach(function(section) {
       var heading = section.querySelector('.section-title');
       if (!heading || heading.querySelector('.section-capture-btn')) return;
       var title = heading.textContent.trim();
