@@ -795,7 +795,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   <div class="section-title">New Trade</div>
   <div class="form-row">
     <div class="form-group">
-      <label>Date</label>
+      <label>Ngày</label>
       <input type="date" id="tradeDate">
     </div>
     <div class="form-group">
@@ -811,7 +811,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
       </div>
     </div>
     <div class="form-group">
-      <label>Pair</label>
+      <label>Cặp giao dịch</label>
       <input type="text" id="tradePair" placeholder="e.g. XAUUSD">
     </div>
   </div>
@@ -834,14 +834,14 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   </div>
   <div class="form-row">
     <div class="form-group">
-      <label>Bias</label>
+      <label>Hướng lệnh</label>
       <div class="btn-group" id="biasGroup">
         <button type="button" onclick="setBias('Long')">Long</button>
         <button type="button" onclick="setBias('Short')">Short</button>
       </div>
     </div>
     <div class="form-group">
-      <label>Result</label>
+      <label>Kết quả</label>
       <div class="btn-group" id="resultGroup">
         <button type="button" onclick="setResult('Win')">Win</button>
         <button type="button" onclick="setResult('Loss')">Loss</button>
@@ -849,7 +849,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
       </div>
     </div>
     <div class="form-group">
-      <label>R Multiple</label>
+      <label>Bội số R</label>
       <input type="number" id="tradeR" placeholder="e.g. 2, -1" step="0.01">
     </div>
     <div class="form-group"><label>Chấm điểm bản thân</label><select id="tradeSelfRating"><option value="">Chọn điểm</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
@@ -878,7 +878,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   </div>
   <div class="form-row">
     <div class="form-group">
-      <label>TradingView Chart Link</label>
+      <label>Link biểu đồ TradingView</label>
       <input type="url" id="tradeChartLink" placeholder="Paste chart snapshot link here">
     </div>
   </div>
@@ -3082,9 +3082,9 @@ function csvEscape(value) {
 
 function exportCSV() {
   if (data.trades.length === 0) { showToast('No trades to export', 'error'); return; }
-  var rows = [['ID','Date','Entry Time','Exit Time','Pair','Setup','Entry Price','Exit Price','Entry Model','Entry Structure/Timeframe','Mindset','Bias','Result','R Multiple','PnL','Self Rating','Plan Compliance','Before Trade Psychology','During Trade Psychology','After Trade Psychology','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Chart Link','Checklist']];
+  var rows = [['Mã lệnh','Ngày','Thời gian vào lệnh','Thời gian chốt lệnh','Cặp giao dịch','Giá vào lệnh','Giá chốt lệnh','Mô hình vào lệnh','Cấu trúc/Khung thời gian vào lệnh','Tư duy','Hướng lệnh','Kết quả','Bội số R','Lãi/Lỗ','Chấm điểm bản thân','Tuân thủ kế hoạch','Tâm lý & Trạng thái — Trước khi vào lệnh','Tâm lý & Trạng thái — Trong khi có lệnh','Tâm lý & Trạng thái — Sau khi chốt lệnh','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Link biểu đồ TradingView']];
   data.trades.forEach(function(t) {
-    rows.push([t.id, t.date, t.time || '', t.exitTime || '', t.pair || '', t.setup || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.bias || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.selfRating || '', t.planCompliance || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.entryReason || '', t.exitReason || '', t.lesson || '', t.chartLink || '', t.checklist ? 'Yes' : 'No']);
+    rows.push([t.id, t.date, t.time || '', t.exitTime || '', t.pair || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.bias || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.selfRating || '', t.planCompliance || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.entryReason || '', t.exitReason || '', t.lesson || '', t.chartLink || '']);
   });
   var csv = rows.map(function(row) { return row.map(csvEscape).join(','); }).join('\r\n');
   var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
@@ -3125,6 +3125,13 @@ document.getElementById('csvFileInput').addEventListener('change', function(e) {
       if (rows.length < 2) { showToast('No trades found in CSV', 'error'); return; }
       var headers = rows[0].map(function(h) { return h.trim().toLowerCase(); });
       var col = function(name) { return headers.indexOf(name.toLowerCase()); };
+      var colAny = function(names) {
+        for (var ni = 0; ni < names.length; ni++) {
+          var ci = col(names[ni]);
+          if (ci >= 0) return c[ci] || '';
+        }
+        return '';
+      };
       var count = 0;
       for (var i = 1; i < rows.length; i++) {
         var c = rows[i];
@@ -3132,28 +3139,28 @@ document.getElementById('csvFileInput').addEventListener('change', function(e) {
         var maxId = data.trades.reduce(function(m, t) { return Math.max(m, Number(t.id) || 0); }, 0);
         var trade = {
           id: maxId + 1,
-          date: c[col('Date')] || '',
-          time: c[col('Time')] || c[col('Entry Time')] || '',
-          exitTime: col('Exit Time') >= 0 ? (c[col('Exit Time')] || '') : '',
-          pair: c[col('Pair')] || '',
+          date: colAny(['Ngày','Date']),
+          time: colAny(['Thời gian vào lệnh','Entry Time','Time']),
+          exitTime: colAny(['Thời gian chốt lệnh','Exit Time']),
+          pair: colAny(['Cặp giao dịch','Pair']),
           setup: c[col('Setup')] || '',
-          entry: c[col('Entry Price')] || c[col('Entry')] || '',
-          exitPrice: c[col('Exit Price')] || '',
-          entryModel: c[col('Entry Model')] || '',
-          entryStructure: c[col('Entry Structure/Timeframe')] || c[col('Entry Structure')] || '',
-          mindset: c[col('Mindset')] || '',
-          psychologyBefore: c[col('Before Trade Psychology')] || '',
-          psychologyDuring: c[col('During Trade Psychology')] || '',
-          psychologyAfter: c[col('After Trade Psychology')] || '',
-          selfRating: c[col('Self Rating')] || '',
-          planCompliance: c[col('Plan Compliance')] || '',
-          bias: c[col('Bias')] || '',
-          result: c[col('Result')] || '',
-          rMultiple: parseFloat(c[col('R Multiple')]),
-          entryReason: c[col('Lý do vào lệnh')] || '',
-          exitReason: c[col('Lý do chốt lệnh')] || '',
-          lesson: c[col('Rút kinh nghiệm')] || '',
-          chartLink: c[col('Chart Link')] || '',
+          entry: colAny(['Giá vào lệnh','Entry Price','Entry']),
+          exitPrice: colAny(['Giá chốt lệnh','Exit Price']),
+          entryModel: colAny(['Mô hình vào lệnh','Entry Model']),
+          entryStructure: colAny(['Cấu trúc/Khung thời gian vào lệnh','Entry Structure/Timeframe','Entry Structure']),
+          mindset: colAny(['Tư duy','Mindset']),
+          psychologyBefore: colAny(['Tâm lý & Trạng thái — Trước khi vào lệnh','Before Trade Psychology']),
+          psychologyDuring: colAny(['Tâm lý & Trạng thái — Trong khi có lệnh','During Trade Psychology']),
+          psychologyAfter: colAny(['Tâm lý & Trạng thái — Sau khi chốt lệnh','After Trade Psychology']),
+          selfRating: colAny(['Chấm điểm bản thân','Self Rating']),
+          planCompliance: colAny(['Tuân thủ kế hoạch','Plan Compliance']),
+          bias: colAny(['Hướng lệnh','Bias']),
+          result: colAny(['Kết quả','Result']),
+          rMultiple: parseFloat(colAny(['Bội số R','R Multiple'])),
+          entryReason: colAny(['Lý do vào lệnh','Entry Reason']),
+          exitReason: colAny(['Lý do chốt lệnh','Exit Reason']),
+          lesson: colAny(['Rút kinh nghiệm','Lessons Learned']),
+          chartLink: colAny(['Link biểu đồ TradingView','Chart Link']),
           checklist: (c[col('Checklist')] || '').toLowerCase() === 'yes'
         };
         if (col('Entry Reason') >= 0) trade.entryReason = c[col('Entry Reason')] || '';
