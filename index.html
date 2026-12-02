@@ -3140,8 +3140,11 @@ function getGoogleSheetsAccessToken() {
   provider.addScope('https://www.googleapis.com/auth/spreadsheets');
   return user.reauthenticateWithPopup(provider).then(function(result) {
     var credential = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
-    if (!credential || !credential.accessToken) throw new Error('Google chưa cấp quyền truy cập Sheets.');
-    googleSheetsAccessToken = credential.accessToken;
+    var accessToken = credential && credential.accessToken;
+    if (!accessToken && result.credential) accessToken = result.credential.accessToken;
+    if (!accessToken && result._tokenResponse) accessToken = result._tokenResponse.oauthAccessToken;
+    if (!accessToken) throw new Error('Google chưa trả access token cho quyền Sheets. Ở màn hình cấp quyền, hãy chọn Cho phép truy cập Google Sheets rồi tiếp tục.');
+    googleSheetsAccessToken = accessToken;
     googleSheetsAccessTokenExpiresAt = Date.now() + 50 * 60 * 1000;
     return googleSheetsAccessToken;
   });
