@@ -10,9 +10,33 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#000;--card:#0d0d0d;--card2:#141414;--border:#1a1a1a;--border2:#252525;--gold:#c9a84c;--gold-dim:rgba(201,168,76,.15);--text:#e0e0e0;--text-dim:#555;--green:#4caf50;--red:#ef5350;--yellow:#ffc107;--radius:6px;--font:Arial,sans-serif;--scrollbar-thumb:#2a2a2a;--pnl-pos-bg:rgba(76,175,80,.1);--pnl-neg-bg:rgba(239,83,80,.1);--pnl-be-bg:rgba(255,193,7,.06);--row-even:rgba(255,255,255,.012);--row-border:rgba(255,255,255,.025);--shadow:rgba(0,0,0,.5)}
+:root{--bg:#000;--card:#0d0d0d;--card2:#141414;--border:#1a1a1a;--border2:#252525;--gold:#c9a84c;--gold-dim:rgba(201,168,76,.15);--text:#e0e0e0;--text-dim:#555;--green:#4caf50;--red:#ef5350;--yellow:#ffc107;--radius:6px;--font:Arial,sans-serif;--scrollbar-thumb:#2a2a2a;--pnl-pos-bg:rgba(76,175,80,.1);--pnl-neg-bg:rgba(239,83,80,.1);--pnl-be-bg:rgba(255,193,7,.06);--row-even:rgba(255,255,255,.012);--row-border:rgba(255,255,255,.025);--shadow:rgba(0,0,0,.5);--journal-width:1100px;--ambient-gutter:max(0px,calc((100vw - 1132px)/2))}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;padding:16px;max-width:1100px;margin:0 auto}
-@media(min-width:1900px){body{max-width:1240px}}
+@media(min-width:1900px){:root{--journal-width:min(1640px,calc(100vw - 660px));--ambient-gutter:max(0px,calc((100vw - var(--journal-width))/2 - 300px))}body,body.focus-mode{width:var(--journal-width);max-width:var(--journal-width)}.investor-portrait-rail{left:calc((100vw - var(--journal-width))/2 - 300px)}.investor-quote-rail{right:calc((100vw - var(--journal-width))/2 - 300px)}}
+.wide-scenery{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.6}
+.wide-scenery svg{position:absolute;top:0;width:var(--ambient-gutter);height:100vh;min-height:100vh;overflow:visible}
+.wide-scenery .scenery-left{left:0}.wide-scenery .scenery-right{right:0;transform:scaleX(-1)}
+.wide-scenery .contours{fill:none;stroke:rgba(157,174,158,.075);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.wide-scenery .ridge{fill:rgba(86,111,96,.055)}
+@media(min-width:2200px){.wide-scenery{display:block}}
+.seasonal-effects{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.seasonal-side{position:absolute;inset:0 auto 0 0;width:var(--ambient-gutter);overflow:hidden}
+.seasonal-side-right{left:auto;right:0}
+.season-particle{position:absolute;left:var(--px);top:var(--py);animation:var(--season-animation) var(--duration) var(--delay) infinite;will-change:transform,opacity}
+.season-christmas .season-particle{width:4px;height:4px;border-radius:50%;background:rgba(222,237,245,.55);box-shadow:0 0 9px rgba(210,230,241,.32)}
+@keyframes season-snow{0%{transform:translate3d(0,-6vh,0);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translate3d(var(--drift),108vh,0);opacity:0}}
+.season-tet .season-particle{width:7px;height:12px;border-radius:80% 15% 80% 15%;background:rgba(232,188,66,.52);box-shadow:0 0 8px rgba(232,188,66,.15)}
+.season-tet .season-particle:nth-child(3n){background:rgba(191,73,62,.5)}
+@keyframes season-petal{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}12%{opacity:.7}55%{transform:translate3d(var(--drift),52vh,0) rotate(210deg)}100%{transform:translate3d(0,108vh,0) rotate(420deg);opacity:0}}
+.season-midautumn .season-particle{width:10px;height:13px;border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,rgba(208,111,42,.28),rgba(244,173,76,.7),rgba(208,111,42,.28));box-shadow:0 0 12px rgba(245,151,63,.28)}
+.season-midautumn .season-particle::before{content:"";position:absolute;left:3px;top:-3px;width:4px;height:3px;background:rgba(238,168,78,.7);border-radius:2px}
+@keyframes season-lantern{0%{transform:translate3d(0,108vh,0) rotate(-5deg);opacity:0}12%{opacity:.66}85%{opacity:.5}100%{transform:translate3d(var(--drift),-14vh,0) rotate(5deg);opacity:0}}
+.season-valentine .season-particle{color:rgba(190,91,102,.46);font:16px Georgia,serif}
+.season-valentine .season-particle::before{content:"♡"}
+@keyframes season-heart{0%{transform:translate3d(0,108vh,0) rotate(-10deg);opacity:0}15%{opacity:.6}100%{transform:translate3d(var(--drift),-12vh,0) rotate(12deg);opacity:0}}
+.season-halloween .season-particle{width:4px;height:4px;border-radius:50%;background:#d58a42;box-shadow:0 0 10px 3px rgba(213,138,66,.24)}
+@keyframes season-ember{0%,100%{transform:translate3d(0,0,0);opacity:.15}50%{transform:translate3d(var(--drift),-18px,0);opacity:.72}}
+@media(prefers-reduced-motion:reduce){.season-particle{animation:none!important;will-change:auto}.wide-scenery{opacity:.35}}
 *{font-size:inherit}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:var(--bg)}
@@ -535,7 +559,9 @@ table.pf-tbl .pf-coin-sym-sm{color:var(--text-dim);font-size:11px;margin-left:4p
 
 .focus-toggle,.focus-sound-toggle{background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:5px 10px;cursor:pointer;font-size:12px;font-family:var(--font);font-weight:700;transition:all .18s;color:var(--text-dim);white-space:nowrap}
 .focus-toggle:hover,.focus-sound-toggle:hover,.focus-toggle[aria-pressed="true"],.focus-sound-toggle[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
-.focus-sound-toggle{display:none}
+.focus-sound-control{display:none;align-items:center;gap:5px}
+.focus-sound-control select{max-width:175px;background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:5px 9px;color:var(--text-dim);font:700 12px var(--font);cursor:pointer}
+.focus-sound-control select:focus{outline:none;border-color:var(--gold)}
 body.focus-mode{max-width:1400px}
 body.focus-mode::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.06;background-image:radial-gradient(circle at 7% 24%,rgba(220,197,139,.72) 0 1px,transparent 2px),radial-gradient(circle at 21% 73%,rgba(220,197,139,.55) 0 1px,transparent 2px),radial-gradient(circle at 39% 16%,rgba(220,197,139,.62) 0 1px,transparent 2px),radial-gradient(circle at 58% 82%,rgba(220,197,139,.58) 0 1px,transparent 2px),radial-gradient(circle at 72% 34%,rgba(220,197,139,.72) 0 1px,transparent 2px),radial-gradient(circle at 91% 68%,rgba(220,197,139,.6) 0 1px,transparent 2px);animation:focus-dust-drift 32s ease-in-out infinite alternate}
 @keyframes focus-dust-drift{from{opacity:.025;transform:translateY(3px)}to{opacity:.1;transform:translateY(-4px)}}
@@ -543,9 +569,9 @@ body.focus-mode .section:not(#daily-plan-section):not(#form-section){display:non
 body.focus-mode .investor-rail,body.focus-mode .gallery-toolbar-button{display:none!important}
 body.focus-mode #daily-plan-section,body.focus-mode #form-section{border-color:rgba(201,168,76,.32);box-shadow:0 0 28px rgba(201,168,76,.055);animation:focus-reveal .24s ease both}
 body.focus-mode #form-section{animation-delay:.04s}
-body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5px}
+body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:5px}
 @keyframes focus-reveal{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:768px){body.focus-mode .tab-bar{flex-wrap:wrap;row-gap:6px}.focus-toggle,.focus-sound-toggle{padding:5px 8px;font-size:11px}}
+@media(max-width:768px){body.focus-mode .tab-bar{flex-wrap:wrap;row-gap:6px}.focus-toggle,.focus-sound-toggle,.focus-sound-control select{padding:5px 8px;font-size:11px}.focus-sound-control select{max-width:132px}}
 @media(max-width:768px){
   .daily-plan-grid,.daily-plan-scenarios,.daily-plan-levels{grid-template-columns:1fr}
   body{padding:8px}
@@ -596,6 +622,12 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
 </head>
 <body>
 
+<div class="wide-scenery" aria-hidden="true">
+  <svg class="scenery-left" viewBox="0 0 320 1000" preserveAspectRatio="none"><path class="ridge" d="M0 520 Q70 470 130 520 T320 505 V1000 H0Z"/><path class="ridge" d="M0 610 Q80 560 170 620 T320 590 V1000 H0Z"/><g class="contours"><path d="M-30 270 C45 190 155 215 230 174 S340 120 370 82"/><path d="M-35 300 C42 218 152 242 226 202 S337 147 366 111"/><path d="M-38 333 C38 250 150 272 220 233 S330 178 360 142"/><path d="M-40 690 C35 630 130 643 190 604 S300 545 360 558"/><path d="M-40 724 C35 664 132 677 194 638 S304 579 365 593"/><path d="M-42 759 C34 698 134 712 198 672 S308 614 370 628"/><path d="M10 430 C75 385 145 390 203 352 S285 295 340 310"/><path d="M10 462 C75 417 148 422 207 384 S289 327 344 342"/></g></svg>
+  <svg class="scenery-right" viewBox="0 0 320 1000" preserveAspectRatio="none"><path class="ridge" d="M0 520 Q70 470 130 520 T320 505 V1000 H0Z"/><path class="ridge" d="M0 610 Q80 560 170 620 T320 590 V1000 H0Z"/><g class="contours"><path d="M-30 270 C45 190 155 215 230 174 S340 120 370 82"/><path d="M-35 300 C42 218 152 242 226 202 S337 147 366 111"/><path d="M-38 333 C38 250 150 272 220 233 S330 178 360 142"/><path d="M-40 690 C35 630 130 643 190 604 S300 545 360 558"/><path d="M-40 724 C35 664 132 677 194 638 S304 579 365 593"/><path d="M-42 759 C34 698 134 712 198 672 S308 614 370 628"/><path d="M10 430 C75 385 145 390 203 352 S285 295 340 310"/><path d="M10 462 C75 417 148 422 207 384 S289 327 344 342"/></g></svg>
+</div>
+<div class="seasonal-effects" id="seasonalEffects" aria-hidden="true"><div class="seasonal-side seasonal-side-left"></div><div class="seasonal-side seasonal-side-right"></div></div>
+
 <div id="authGate" class="auth-gate"><div class="auth-gate-card"><h2>Trading Journal</h2><p>Sign in with Google to keep your journal private and sync it across your devices.</p><button class="auth-google-button" type="button" onclick="signInWithGoogle()">Continue with Google</button><div id="authGateStatus" class="auth-gate-status">Checking secure session…</div></div></div>
 
 
@@ -639,7 +671,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   </div>
   <div class="auth-identity" id="authIdentity" hidden><span id="authUserEmail"></span><button type="button" onclick="signOutGoogle()">Sign out</button></div>
   <button class="focus-toggle" id="focusToggle" type="button" onclick="toggleFocusMode()" aria-pressed="false" title="Focus mode">◎ Focus</button>
-  <button class="focus-sound-toggle" id="focusSoundToggle" type="button" onclick="toggleFocusSound()" aria-pressed="false" title="Play optional rain ambience">♫ Mưa: Tắt</button>
+  <div class="focus-sound-control" id="focusSoundControl"><select id="focusSoundSelect" aria-label="Chọn âm thanh thư giãn" onchange="changeFocusSound(this.value)"><option value="rain">Mưa nhẹ</option><option value="cafe">Café in Paris</option><option value="beach">Sandy beach</option><option value="trail">Morning trail</option><option value="garden">Japanese garden</option><option value="groove">Waking groove</option><option value="snow">After snow</option><option value="summer">Summer shake</option><option value="autumn">Autumn whisper</option></select><button class="focus-sound-toggle" id="focusSoundToggle" type="button" onclick="toggleFocusSound()" aria-pressed="false" title="Bật hoặc tắt âm thanh tập trung">♫ Tắt</button></div>
 </div>
 
 <div id="journalTab">
@@ -3751,28 +3783,77 @@ fbAuth.onAuthStateChanged(function(user) {
 </script>
 <script>
 (function(){
+  var TZ=7, MS_DAY=86400000, effects=document.getElementById('seasonalEffects');
+  if(!effects)return;
+  var left=effects.querySelector('.seasonal-side-left'),right=effects.querySelector('.seasonal-side-right'),activeSeason='';
+  function jdFromDate(dd,mm,yy){var a=Math.floor((14-mm)/12),y=yy+4800-a,m=mm+12*a-3,jd=dd+Math.floor((153*m+2)/5)+365*y+Math.floor(y/4)-Math.floor(y/100)+Math.floor(y/400)-32045;if(jd<2299161)jd=dd+Math.floor((153*m+2)/5)+365*y+Math.floor(y/4)-32083;return jd;}
+  function newMoon(k){var T=k/1236.85,T2=T*T,T3=T2*T,dr=Math.PI/180,Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);var M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;var C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*M*dr);C1-=0.4068*Math.sin(Mpr*dr)+0.0161*Math.sin(2*Mpr*dr);C1-=0.0004*Math.sin(3*Mpr*dr);C1+=0.0104*Math.sin(2*F*dr)-0.0051*Math.sin((M+Mpr)*dr);C1-=0.0074*Math.sin((M-Mpr)*dr)+0.0004*Math.sin((2*F+M)*dr);C1-=0.0004*Math.sin((2*F-M)*dr)-0.0006*Math.sin((2*F+Mpr)*dr);C1+=0.0010*Math.sin((2*F-Mpr)*dr)+0.0005*Math.sin((2*Mpr+M)*dr);var dt=T< -11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return Jd1+C1-dt;}
+  function newMoonDay(k){return Math.floor(newMoon(k)+.5+TZ/24);}
+  function sunLongitude(day){var T=(day-2451545.5-TZ/24)/36525,T2=T*T,dr=Math.PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2,DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(M*dr);DL+=(0.019993-0.000101*T)*Math.sin(2*M*dr)+0.000290*Math.sin(3*M*dr);var L=(L0+DL)*dr;L-=Math.PI*2*Math.floor(L/(Math.PI*2));return Math.floor(L/Math.PI*6);}
+  function lunarMonth11(yy){var off=jdFromDate(31,12,yy)-2415021,k=Math.floor(off/29.530588853),nm=newMoonDay(k);if(sunLongitude(nm)>=9)nm=newMoonDay(k-1);return nm;}
+  function leapMonthOffset(a11){var k=Math.floor(.5+(a11-2415021.076998695)/29.530588853),last=0,i=1,arc=sunLongitude(newMoonDay(k+i));do{last=arc;i++;arc=sunLongitude(newMoonDay(k+i));}while(arc!==last&&i<14);return i-1;}
+  function solarToLunar(dd,mm,yy){var day=jdFromDate(dd,mm,yy),k=Math.floor((day-2415021.076998695)/29.530588853),monthStart=newMoonDay(k+1);if(monthStart>day)monthStart=newMoonDay(k);var a11=lunarMonth11(yy),b11=a11,lunarYear;if(a11>=monthStart){lunarYear=yy;a11=lunarMonth11(yy-1);}else{lunarYear=yy+1;b11=lunarMonth11(yy+1);}var lunarDay=day-monthStart+1,diff=Math.floor((monthStart-a11)/29),lunarLeap=0,lunarMonth=diff+11;if(b11-a11>365){var leapDiff=leapMonthOffset(a11);if(diff>=leapDiff){lunarMonth=diff+10;if(diff===leapDiff)lunarLeap=1;}}if(lunarMonth>12)lunarMonth-=12;if(lunarMonth>=11&&diff<4)lunarYear--;return{day:lunarDay,month:lunarMonth,year:lunarYear,leap:lunarLeap};}
+  function dateObj(y,m,d){return new Date(y,m-1,d,12,0,0,0);}
+  function dayNumber(date){return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/MS_DAY);}
+  function findLunarDay(year,month,day,startMonth,startDay,endMonth,endDay){var date=dateObj(year,startMonth,startDay),end=dateObj(year,endMonth,endDay);for(;dayNumber(date)<=dayNumber(end);date.setDate(date.getDate()+1)){var lunar=solarToLunar(date.getDate(),date.getMonth()+1,date.getFullYear());if(lunar.day===day&&lunar.month===month&&!lunar.leap)return new Date(date.getFullYear(),date.getMonth(),date.getDate());}return null;}
+  function inRange(today,start,end){var n=dayNumber(today);return n>=dayNumber(start)&&n<=dayNumber(end);}
+  function currentSeason(today){var y=today.getFullYear();if((today.getMonth()===11&&today.getDate()>=1)||(today.getMonth()===0&&today.getDate()<=5))return'christmas';
+    for(var yr=y-1;yr<=y+1;yr++){var tet=findLunarDay(yr,1,1,1,15,3,10);if(tet){var t0=new Date(tet);t0.setDate(t0.getDate()-14);var t1=new Date(tet);t1.setDate(t1.getDate()+10);if(inRange(today,t0,t1))return'tet';}var fullMoon=findLunarDay(yr,8,15,8,1,10,31);if(fullMoon){var m0=new Date(fullMoon);m0.setDate(m0.getDate()-7);if(inRange(today,m0,fullMoon))return'midautumn';}}
+    if(today.getMonth()===1&&today.getDate()===14)return'valentine';if(today.getMonth()===9&&today.getDate()===31)return'halloween';return'';}
+  var seasonConfig={christmas:{count:36,animation:'season-snow'},tet:{count:26,animation:'season-petal'},midautumn:{count:14,animation:'season-lantern'},valentine:{count:16,animation:'season-heart'},halloween:{count:23,animation:'season-ember'}};
+  function applySeason(){var today=new Date(),season=currentSeason(today);if(season===activeSeason)return;activeSeason=season;effects.className='seasonal-effects'+(season?' season-'+season:'');effects.setAttribute('data-season',season||'');if(left)left.replaceChildren();if(right)right.replaceChildren();if(!season)return;var config=seasonConfig[season],reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;
+    for(var i=0;i<config.count;i++){var node=document.createElement('i');node.className='season-particle';node.style.setProperty('--px',(5+Math.random()*90)+'%');node.style.setProperty('--py',(Math.random()*100)+'vh');node.style.setProperty('--drift',((Math.random()*100)-50)+'px');node.style.setProperty('--duration',(season==='halloween'?12+Math.random()*20:20+Math.random()*34)+'s');node.style.setProperty('--delay',(-Math.random()*45)+'s');node.style.setProperty('--season-animation',config.animation);(i%2?left:right).appendChild(node);}
+  }
+  applySeason();window.setInterval(applySeason,30*60*1000);
+  if(window.matchMedia){var motion=window.matchMedia('(prefers-reduced-motion: reduce)');if(motion.addEventListener)motion.addEventListener('change',function(){activeSeason='';applySeason();});}
+})();
+</script>
+<script>
+(function(){
   var focusAudioContext = null;
-  var focusRainSource = null;
-  var focusRainGain = null;
+  var focusAudioNodes = [];
+  var focusSceneTimer = null;
+  var soundLabels = {rain:'Mưa nhẹ',cafe:'Café in Paris',beach:'Sandy beach',trail:'Morning trail',garden:'Japanese garden',groove:'Waking groove',snow:'After snow',summer:'Summer shake',autumn:'Autumn whisper'};
+  var soundProfiles = {
+    rain:{low:1050,high:130,volume:.105,notes:[392,523,659],interval:5200},
+    cafe:{low:560,high:90,volume:.12,notes:[659,784,988],interval:7200},
+    beach:{low:650,high:45,volume:.19,notes:[330,392],interval:9000},
+    trail:{low:2400,high:600,volume:.055,notes:[784,988,1175],interval:4300},
+    garden:{low:1500,high:180,volume:.075,notes:[523,659,784,1047],interval:6200},
+    groove:{low:420,high:65,volume:.055,notes:[261.63,329.63,392,523.25],interval:1900},
+    snow:{low:900,high:120,volume:.075,notes:[659,784,1047,1318],interval:8200},
+    summer:{low:2100,high:500,volume:.06,notes:[659,784,988,1175],interval:3800},
+    autumn:{low:750,high:80,volume:.105,notes:[392,494,587,784],interval:6800}
+  };
+  var soundSelect = document.getElementById('focusSoundSelect');
+  if(soundSelect){try{var savedScene=localStorage.getItem('tjFocusSoundScene');if(soundProfiles[savedScene])soundSelect.value=savedScene;}catch(e){}}
+  function selectedScene(){return soundSelect&&soundProfiles[soundSelect.value]?soundSelect.value:'rain'}
   function syncFocusButtons(){
     var active = document.body.classList.contains('focus-mode');
     var focusButton = document.getElementById('focusToggle');
     var soundButton = document.getElementById('focusSoundToggle');
     if (focusButton) { focusButton.setAttribute('aria-pressed', String(active)); focusButton.textContent = active ? '× Thoát Focus' : '◎ Focus'; focusButton.title = active ? 'Exit focus mode' : 'Focus mode'; }
-    if (soundButton) { var playing = !!focusRainSource; soundButton.setAttribute('aria-pressed', String(playing)); soundButton.textContent = playing ? '♫ Mưa: Bật' : '♫ Mưa: Tắt'; }
+    if (soundButton) { var playing = !!focusAudioContext; soundButton.setAttribute('aria-pressed', String(playing)); soundButton.textContent = playing ? '♫ Bật' : '♫ Tắt'; soundButton.title = (soundLabels[selectedScene()]||'Âm thanh') + (playing?' đang phát':''); }
   }
   window.toggleFocusMode = function(){
     var entering = !document.body.classList.contains('focus-mode');
     document.body.classList.toggle('focus-mode', entering);
-    if (!entering) stopFocusRain();
+    if (!entering) stopFocusSound();
     syncFocusButtons();
   };
-  function startFocusRain(){
+  function playSoftTone(frequency, volume, duration){
+    if(!focusAudioContext)return;
+    var now=focusAudioContext.currentTime, osc=focusAudioContext.createOscillator(), gain=focusAudioContext.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(frequency,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.08);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(focusAudioContext.destination);osc.start(now);osc.stop(now+duration+.03);focusAudioNodes.push(osc,gain);
+    osc.onended=function(){try{osc.disconnect();gain.disconnect()}catch(e){}focusAudioNodes=focusAudioNodes.filter(function(node){return node!==osc&&node!==gain;});};
+  }
+  function startFocusSound(){
     var AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) { alert('Trình duyệt này chưa hỗ trợ âm thanh nền.'); return; }
     try {
       focusAudioContext = new AudioContextClass();
       if (focusAudioContext.state === 'suspended') focusAudioContext.resume();
+      var profile=soundProfiles[selectedScene()];
       var sampleRate = focusAudioContext.sampleRate;
       var buffer = focusAudioContext.createBuffer(1, sampleRate * 3, sampleRate);
       var samples = buffer.getChannelData(0);
@@ -3788,38 +3869,49 @@ fbAuth.onAuthStateChanged(function(user) {
         samples[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11;
         b6=white*0.115926;
       }
-      focusRainSource = focusAudioContext.createBufferSource();
-      focusRainSource.buffer = buffer;
-      focusRainSource.loop = true;
+      var noiseSource = focusAudioContext.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
       var highPass = focusAudioContext.createBiquadFilter();
-      highPass.type = 'highpass'; highPass.frequency.value = 150;
+      highPass.type = 'highpass'; highPass.frequency.value = profile.high;
       var lowPass = focusAudioContext.createBiquadFilter();
-      lowPass.type = 'lowpass'; lowPass.frequency.value = 1300;
-      focusRainGain = focusAudioContext.createGain();
-      focusRainGain.gain.setValueAtTime(0, focusAudioContext.currentTime);
-      focusRainGain.gain.linearRampToValueAtTime(0.18, focusAudioContext.currentTime+0.8);
-      focusRainSource.connect(highPass); highPass.connect(lowPass); lowPass.connect(focusRainGain); focusRainGain.connect(focusAudioContext.destination);
-      focusRainSource.start();
+      lowPass.type = 'lowpass'; lowPass.frequency.value = profile.low;
+      var noiseGain = focusAudioContext.createGain();
+      noiseGain.gain.setValueAtTime(0, focusAudioContext.currentTime);
+      noiseGain.gain.linearRampToValueAtTime(profile.volume, focusAudioContext.currentTime+1.2);
+      noiseSource.connect(highPass); highPass.connect(lowPass); lowPass.connect(noiseGain); noiseGain.connect(focusAudioContext.destination);
+      noiseSource.start();focusAudioNodes.push(noiseSource,highPass,lowPass,noiseGain);
+      var noteIndex=0;
+      focusSceneTimer=window.setInterval(function(){
+        if(!focusAudioContext)return;
+        var notes=profile.notes, note=notes[noteIndex++%notes.length];
+        if(selectedScene()==='groove'){if(Math.random()>.2)playSoftTone(note, .018, .42);if(noteIndex%4===0)playSoftTone(note/2,.012,.6);}
+        else if(selectedScene()==='cafe'){if(Math.random()>.38)playSoftTone(note*2,.009,.85);}
+        else if(selectedScene()==='beach'){if(Math.random()>.5)playSoftTone(note,.006,2.5);}
+        else if(Math.random()>.32)playSoftTone(note,.008,1.3);
+      },profile.interval);
       syncFocusButtons();
     } catch (error) {
       console.error('Could not start focus ambience:', error);
-      stopFocusRain();
+      stopFocusSound();
       alert('Chưa bật được âm thanh. Thử lại sau nhé.');
     }
   }
-  function stopFocusRain(){
-    if (focusRainGain && focusAudioContext) {
-      try { focusRainGain.gain.cancelScheduledValues(focusAudioContext.currentTime); focusRainGain.gain.setTargetAtTime(0,focusAudioContext.currentTime,0.12); } catch(e) {}
-    }
-    var source=focusRainSource, context=focusAudioContext;
-    focusRainSource=null; focusRainGain=null; focusAudioContext=null;
-    if(source){try{source.stop();}catch(e){} try{source.disconnect();}catch(e){}}
+  function stopFocusSound(){
+    if(focusSceneTimer){clearInterval(focusSceneTimer);focusSceneTimer=null;}
+    var nodes=focusAudioNodes.slice(),context=focusAudioContext;focusAudioNodes=[];focusAudioContext=null;
+    nodes.forEach(function(node){try{if(node.stop)node.stop();}catch(e){}try{node.disconnect();}catch(e){}});
     if(context){try{context.close();}catch(e){}}
     syncFocusButtons();
   }
   window.toggleFocusSound = function(){
     if (!document.body.classList.contains('focus-mode')) return;
-    if (focusRainSource) stopFocusRain(); else startFocusRain();
+    if (focusAudioContext) stopFocusSound(); else startFocusSound();
+  };
+  window.changeFocusSound=function(scene){
+    if(!soundProfiles[scene])return;
+    try{localStorage.setItem('tjFocusSoundScene',scene)}catch(e){}
+    var wasPlaying=!!focusAudioContext;if(wasPlaying){stopFocusSound();startFocusSound();}else syncFocusButtons();
   };
   syncFocusButtons();
 })();
