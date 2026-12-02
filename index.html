@@ -795,32 +795,23 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
 <div id="form-section" class="section">
   <div class="section-title">New Trade</div>
   <div class="form-row">
-    <div class="form-group"><label>Ngày</label><input type="date" id="tradeDate"></div>
+    <div class="form-group"><label>Ngày giờ vào lệnh</label><input type="datetime-local" id="tradeDateTime"></div>
     <div class="form-group"><label>Cặp giao dịch</label><input type="text" id="tradePair" placeholder="e.g. XAUUSD"></div>
     <div class="form-group"><label>Bias</label><div class="btn-group" id="biasGroup"><button type="button" onclick="setBias('Long')">Long</button><button type="button" onclick="setBias('Short')">Short</button></div></div>
   </div>
   <div class="form-row">
     <div class="form-group">
-      <label>Thời gian vào lệnh</label>
-      <div class="time-picker" id="tradeTimeWrap"><select id="tradeHour" class="dd"></select><span class="time-sep">:</span><select id="tradeMinute" class="dd"></select><select id="tradeAmPm" class="dd"><option value="AM">AM</option><option value="PM">PM</option></select></div>
-    </div>
-    <div class="form-group">
-      <label>Thời gian chốt lệnh</label>
-      <div class="time-picker" id="tradeExitTimeWrap">
-        <select id="tradeExitHour" class="dd"></select><span class="time-sep">:</span>
-        <select id="tradeExitMinute" class="dd"></select>
-        <select id="tradeExitAmPm" class="dd"><option value="AM">AM</option><option value="PM">PM</option></select>
-      </div>
+      <label>Ngày giờ chốt lệnh</label><input type="datetime-local" id="tradeExitDateTime">
     </div>
     <div class="form-group"><label>Giá vào lệnh</label><input type="text" id="tradeEntry" placeholder="e.g. 2350.50"></div>
+    <div class="form-group"><label>Giá chốt lệnh</label><input type="text" id="tradeExitPrice" placeholder="e.g. 2360.50"></div>
   </div>
   <div class="form-row">
-    <div class="form-group"><label>Giá chốt lệnh</label><input type="text" id="tradeExitPrice" placeholder="e.g. 2360.50"></div>
     <div class="form-group"><label>Mô hình vào lệnh</label><input type="text" id="tradeEntryModel" placeholder="Ghi mô hình vào lệnh"></div>
     <div class="form-group"><label>Cấu trúc/khung thời gian</label><input type="text" id="tradeEntryStructure" placeholder="Ví dụ: BOS H1, CHOCH M15"></div>
+    <div class="form-group"><label>Tư duy</label><select id="tradeMindset"><option value="">Chọn...</option><option>Sóng hồi</option><option>Sóng điều chỉnh</option><option>Sóng tiếp diễn</option></select></div>
   </div>
   <div class="form-row">
-    <div class="form-group"><label>Tư duy</label><select id="tradeMindset"><option value="">Chọn...</option><option>Sóng hồi</option><option>Sóng điều chỉnh</option><option>Sóng tiếp diễn</option></select></div>
     <div class="form-group">
       <label>Kết quả</label>
       <div class="btn-group" id="resultGroup">
@@ -879,11 +870,11 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
           <th>Date</th>
           <th>Time</th>
           <th>Pair</th>
+          <th>Bias</th>
+          <th>Entry</th>
           <th>Exit</th>
-          <th class="hide-mobile">Entry</th>
-          <th class="hide-mobile">Bias</th>
           <th>Result</th>
-          <th>R</th>
+          <th>RR</th>
           <th>PnL</th>
           <th>Actions</th>
         </tr>
@@ -2274,12 +2265,12 @@ function renderTable() {
     var pnl = calcPnl(t);
     var pc = pnl > 0 ? 'pnl-pos' : (pnl < 0 ? 'pnl-neg' : 'pnl-zero');
     html += '<tr>' +
-      '<td>' + t.date + '</td>' +
+      '<td>' + (t.date || '-') + '</td>' +
       '<td>' + (t.time || '-') + '</td>' +
       '<td>' + (t.pair || '-') + '</td>' +
-      '<td>' + (t.exitTime || t.exitPrice ? (t.exitTime || '-') + (t.exitPrice ? '<br>' + t.exitPrice : '') : '-') + '</td>' +
-      '<td class="hide-mobile">' + (t.entry || '-') + '</td>' +
-      '<td class="hide-mobile bias-' + (t.bias || '').toLowerCase() + '">' + (t.bias || '-') + '</td>' +
+      '<td class="bias-' + (t.bias || '').toLowerCase() + '">' + (t.bias || '-') + '</td>' +
+      '<td>' + (t.entry || '-') + '</td>' +
+      '<td>' + (formatTradeDateTime(t.exitDate || (t.exitTime ? t.date : ''), t.exitTime) || '-') + (t.exitPrice ? '<br>' + t.exitPrice : '') + '</td>' +
       '<td class="res-' + (t.result || '').toLowerCase() + '">' + t.result + '</td>' +
       '<td class="r-' + (t.rMultiple > 0 ? 'pos' : (t.rMultiple < 0 ? 'neg' : 'zero')) + '">' + t.rMultiple + '</td>' +
       '<td class="' + pc + '">' + (pnl >= 0 ? '+' : '') + Math.round(pnl) + '</td>' +
@@ -2389,11 +2380,15 @@ function saveTrade() {
   if (!ic || ic <= 0) { showToast('Set Initial Capital first', 'error'); return; }
   if (!rp || rp <= 0) { showToast('Set Risk % first', 'error'); return; }
 
-  var date = document.getElementById('tradeDate').value;
-  var time = readTimePicker('trade');
+  var entryDateTimeValue = document.getElementById('tradeDateTime').value;
+  var entryParts = splitLocalDateTime(entryDateTimeValue);
+  var date = entryParts.date;
+  var time = entryParts.time;
   var pair = document.getElementById('tradePair').value.trim();
   var entry = document.getElementById('tradeEntry').value.trim();
-  var exitTime = readTimePicker('tradeExit');
+  var exitParts = splitLocalDateTime(document.getElementById('tradeExitDateTime').value);
+  var exitDate = exitParts.date;
+  var exitTime = exitParts.time;
   var exitPrice = document.getElementById('tradeExitPrice').value.trim();
   var entryModel = document.getElementById('tradeEntryModel').value.trim();
   var entryStructure = document.getElementById('tradeEntryStructure').value.trim();
@@ -2410,7 +2405,7 @@ function saveTrade() {
   var chartLink = document.getElementById('tradeChartLink').value.trim();
 
   if (!date) { showToast('Date required', 'error'); return; }
-  if (new Date(date) > new Date()) { showToast('Cannot add future trades', 'error'); return; }
+  if (new Date(entryDateTimeValue) > new Date()) { showToast('Cannot add future trades', 'error'); return; }
   if (!currentBias) { showToast('Select Bias', 'error'); return; }
   if (!currentResult) { showToast('Select Result', 'error'); return; }
   if (isNaN(r)) { showToast('Enter R Multiple', 'error'); return; }
@@ -2440,6 +2435,7 @@ function saveTrade() {
       data.trades[idx].time = time;
       data.trades[idx].pair = pair;
       data.trades[idx].entry = entry;
+      data.trades[idx].exitDate = exitDate;
       data.trades[idx].exitTime = exitTime;
       data.trades[idx].exitPrice = exitPrice;
       data.trades[idx].entryModel = entryModel;
@@ -2464,7 +2460,7 @@ function saveTrade() {
     var maxId = data.trades.reduce(function(m, t) { return Math.max(m, t.id); }, 0);
     data.trades.push({
       id: maxId + 1, date: date, time: time, pair: pair,
-      exitTime: exitTime, exitPrice: exitPrice, entryModel: entryModel, entryStructure: entryStructure,
+      exitDate: exitDate, exitTime: exitTime, exitPrice: exitPrice, entryModel: entryModel, entryStructure: entryStructure,
       mindset: mindset, psychologyBefore: psychologyBefore, psychologyDuring: psychologyDuring,
       psychologyAfter: psychologyAfter, selfRating: selfRating, planCompliance: planCompliance,
       entry: entry, bias: currentBias, result: currentResult,
@@ -2478,11 +2474,10 @@ function saveTrade() {
 }
 
 function resetForm() {
-  document.getElementById('tradeDate').value = new Date().toISOString().split('T')[0];
-  setTimeNow();
+  document.getElementById('tradeDateTime').value = localDateTimeInputValue(new Date());
+  document.getElementById('tradeExitDateTime').value = '';
   document.getElementById('tradePair').value = '';
   document.getElementById('tradeEntry').value = '';
-  setTimePicker('tradeExit', '');
   document.getElementById('tradeExitPrice').value = '';
   document.getElementById('tradeEntryModel').value = '';
   document.getElementById('tradeEntryStructure').value = '';
@@ -3047,11 +3042,10 @@ function editTrade(id) {
   var t = data.trades.find(function(t) { return String(t.id) === String(id); });
   if (!t) return;
   editingId = id;
-  document.getElementById('tradeDate').value = t.date;
-  setTimePicker('trade', t.time || '09:00');
+  document.getElementById('tradeDateTime').value = combineLocalDateTime(t.date, t.time || '09:00');
   document.getElementById('tradePair').value = t.pair || '';
   document.getElementById('tradeEntry').value = t.entry || '';
-  setTimePicker('tradeExit', t.exitTime || '');
+  document.getElementById('tradeExitDateTime').value = t.exitTime ? combineLocalDateTime(t.exitDate || t.date, t.exitTime) : '';
   document.getElementById('tradeExitPrice').value = t.exitPrice || '';
   document.getElementById('tradeEntryModel').value = t.entryModel || '';
   document.getElementById('tradeEntryStructure').value = t.entryStructure || '';
@@ -3092,9 +3086,9 @@ function exportCSV() {
 }
 
 function getTradeExportRows() {
-  var rows = [['Mã lệnh','Ngày','Cặp giao dịch','Bias','Thời gian vào lệnh','Thời gian chốt lệnh','Giá vào lệnh','Giá chốt lệnh','Mô hình vào lệnh','Cấu trúc/khung thời gian','Tư duy','Kết quả','RR','Lãi/lỗ','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Trước khi vào lệnh','Trong khi có lệnh','Sau khi chốt lệnh','Tuân thủ kế hoạch','Chấm điểm bản thân','Link TradingView']];
+  var rows = [['Mã lệnh','Ngày giờ vào lệnh','Cặp giao dịch','Bias','Ngày giờ chốt lệnh','Giá vào lệnh','Giá chốt lệnh','Mô hình vào lệnh','Cấu trúc/khung thời gian','Tư duy','Kết quả','RR','Lãi/lỗ','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Trước khi vào lệnh','Trong khi có lệnh','Sau khi chốt lệnh','Tuân thủ kế hoạch','Chấm điểm bản thân','Link TradingView']];
   data.trades.forEach(function(t) {
-    rows.push([t.id, t.date, t.pair || '', t.bias || '', t.time || '', t.exitTime || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.entryReason || '', t.exitReason || '', t.lesson || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.planCompliance || '', t.selfRating || '', t.chartLink || '']);
+    rows.push([t.id, formatTradeDateTime(t.date, t.time), t.pair || '', t.bias || '', formatTradeDateTime(t.exitDate || (t.exitTime ? t.date : ''), t.exitTime), t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.entryReason || '', t.exitReason || '', t.lesson || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.planCompliance || '', t.selfRating || '', t.chartLink || '']);
   });
   return rows;
 }
@@ -3273,12 +3267,19 @@ document.getElementById('csvFileInput').addEventListener('change', function(e) {
       for (var i = 1; i < rows.length; i++) {
         var c = rows[i];
         if (!c.length || !c.some(function(v) { return v.trim(); })) continue;
+        var entryStamp = parseTradeDateTimeText(colAny(['Ngày giờ vào lệnh']));
+        var entryDate = entryStamp.date || colAny(['Ngày','Date']);
+        var entryTime = entryStamp.time || colAny(['Thời gian vào lệnh','Entry Time','Time']);
+        var exitStamp = parseTradeDateTimeText(colAny(['Ngày giờ chốt lệnh']));
+        var exitTime = exitStamp.time || colAny(['Thời gian chốt lệnh','Exit Time']);
+        var exitDate = exitStamp.date || (exitTime ? entryDate : '');
         var maxId = data.trades.reduce(function(m, t) { return Math.max(m, Number(t.id) || 0); }, 0);
         var trade = {
           id: maxId + 1,
-          date: colAny(['Ngày','Date']),
-          time: colAny(['Thời gian vào lệnh','Entry Time','Time']),
-          exitTime: colAny(['Thời gian chốt lệnh','Exit Time']),
+          date: entryDate,
+          time: entryTime,
+          exitDate: exitDate,
+          exitTime: exitTime,
           pair: colAny(['Cặp giao dịch','Pair']),
           setup: c[col('Setup')] || '',
           entry: colAny(['Giá vào lệnh','Entry Price','Entry']),
@@ -3486,64 +3487,36 @@ function updateReport() {
   document.getElementById('rpInsights').innerHTML = insH;
 }
 
-function populateTimeSelects() {
-  var hSel = document.getElementById('tradeHour');
-  var mSel = document.getElementById('tradeMinute');
-  var exitHSel = document.getElementById('tradeExitHour');
-  var exitMSel = document.getElementById('tradeExitMinute');
-  var exitHourBlank = document.createElement('option'); exitHourBlank.value = ''; exitHourBlank.textContent = '--'; exitHSel.appendChild(exitHourBlank);
-  var exitMinuteBlank = document.createElement('option'); exitMinuteBlank.value = ''; exitMinuteBlank.textContent = '--'; exitMSel.appendChild(exitMinuteBlank);
-  for (var h = 1; h <= 12; h++) {
-    var opt = document.createElement('option');
-    opt.value = (h < 10 ? '0' : '') + h;
-    opt.textContent = (h < 10 ? '0' : '') + h;
-    hSel.appendChild(opt);
-    var exitOpt = document.createElement('option'); exitOpt.value = opt.value; exitOpt.textContent = opt.textContent; exitHSel.appendChild(exitOpt);
-  }
-  for (var m = 0; m < 60; m++) {
-    var opt2 = document.createElement('option');
-    opt2.value = (m < 10 ? '0' : '') + m;
-    opt2.textContent = (m < 10 ? '0' : '') + m;
-    mSel.appendChild(opt2);
-    var exitOpt2 = document.createElement('option'); exitOpt2.value = opt2.value; exitOpt2.textContent = opt2.textContent; exitMSel.appendChild(exitOpt2);
-  }
+function localDateTimeInputValue(date) {
+  var pad = function(value) { return String(value).padStart(2, '0'); };
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
 }
 
-function readTimePicker(prefix) {
-  var hour = document.getElementById(prefix + 'Hour').value;
-  var minute = document.getElementById(prefix + 'Minute').value;
-  if (!hour || !minute) return '';
-  var h = parseInt(hour, 10);
-  var ampm = document.getElementById(prefix + 'AmPm').value;
-  if (ampm === 'PM' && h !== 12) h += 12;
-  if (ampm === 'AM' && h === 12) h = 0;
-  return (h < 10 ? '0' : '') + h + ':' + minute;
+function splitLocalDateTime(value) {
+  if (!value) return { date: '', time: '' };
+  var parts = value.split('T');
+  return { date: parts[0] || '', time: (parts[1] || '').slice(0, 5) };
 }
 
-function setTimePicker(prefix, time) {
-  var hourEl = document.getElementById(prefix + 'Hour');
-  var minuteEl = document.getElementById(prefix + 'Minute');
-  var ampmEl = document.getElementById(prefix + 'AmPm');
-  if (!time) { hourEl.value = ''; minuteEl.value = ''; ampmEl.value = 'AM'; return; }
-  var parts = time.split(':');
-  var h24 = parseInt(parts[0], 10);
-  var ampm = h24 >= 12 ? 'PM' : 'AM';
-  var h12 = h24 % 12; if (h12 === 0) h12 = 12;
-  hourEl.value = (h12 < 10 ? '0' : '') + h12;
-  minuteEl.value = parts[1] || '00';
-  ampmEl.value = ampm;
+function combineLocalDateTime(date, time) {
+  if (!date) return '';
+  return date + 'T' + (time || '00:00').slice(0, 5);
 }
 
-function setTimeNow() {
-  var d = new Date();
-  var h = d.getHours();
-  var ampm = h >= 12 ? 'PM' : 'AM';
-  var h12 = h % 12; if (h12 === 0) h12 = 12;
-  var m = Math.floor(d.getMinutes() / 5) * 5;
-  document.getElementById('tradeHour').value = (h12 < 10 ? '0' : '') + h12;
-  document.getElementById('tradeMinute').value = (m < 10 ? '0' : '') + m;
-  document.getElementById('tradeAmPm').value = ampm;
-  setTimePicker('tradeExit', '');
+function formatTradeDateTime(date, time) {
+  if (date && time) return date + ' ' + time.slice(0, 5);
+  return date || time || '';
+}
+
+function parseTradeDateTimeText(value) {
+  var text = String(value || '').trim();
+  var dateTimeMatch = text.match(/^(\d{4}-\d{2}-\d{2})[T\s]+(\d{1,2}:\d{2})/);
+  if (dateTimeMatch) return { date: dateTimeMatch[1], time: dateTimeMatch[2].length === 4 ? '0' + dateTimeMatch[2] : dateTimeMatch[2] };
+  var dateMatch = text.match(/^(\d{4}-\d{2}-\d{2})$/);
+  if (dateMatch) return { date: dateMatch[1], time: '' };
+  var timeMatch = text.match(/^(\d{1,2}:\d{2})$/);
+  if (timeMatch) return { date: '', time: timeMatch[1].length === 4 ? '0' + timeMatch[1] : timeMatch[1] };
+  return { date: '', time: '' };
 }
 
 function updateCalmHorizon() {
@@ -3622,9 +3595,7 @@ function isLight() { return false; }
 load();
 try { initInvestorGallery(); } catch(e) {}
 try { initDailyPlan(); } catch(e) {}
-try { document.getElementById('tradeDate').value = new Date().toISOString().split('T')[0]; } catch(e) {}
-try { populateTimeSelects(); } catch(e) {}
-try { setTimeNow(); } catch(e) {}
+try { document.getElementById('tradeDateTime').value = localDateTimeInputValue(new Date()); } catch(e) {}
 try { setupEcDrag(); } catch(e) {}
 try { setupMpDrag(); } catch(e) {}
 refreshAll();
