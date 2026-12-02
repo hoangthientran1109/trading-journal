@@ -90,7 +90,8 @@ html[data-day-phase="night"]{--horizon-sky:rgba(75,102,152,.16);--horizon-sun:#a
 .capture-dialog-head button,.capture-download{border:1px solid var(--border2);border-radius:5px;background:var(--card2);color:var(--text);padding:7px 11px;cursor:pointer;font:600 13px var(--font)}
 .capture-download{background:var(--gold);border-color:var(--gold);color:#111}
 .capture-preview{display:block;max-width:100%;max-height:calc(92vh - 100px);object-fit:contain;align-self:center;border:1px solid var(--border)}
-@media(max-width:600px){.section-capture-btn{padding:4px 7px}.capture-modal{padding:8px}.capture-dialog{padding:10px}.capture-preview{max-height:calc(92vh - 120px)}}
+.gs-sync-modal[hidden]{display:none!important}.gs-sync-modal{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px}.gs-sync-box{width:min(100%,520px);background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:18px;box-shadow:0 12px 50px rgba(0,0,0,.55)}.gs-sync-box h3{color:var(--gold);margin-bottom:8px}.gs-sync-box p{color:var(--text-dim);font-size:13px;margin-bottom:12px}.gs-sync-box input{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:9px;font-family:var(--font);font-size:14px}.gs-sync-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.gs-sync-status{min-height:20px;margin-top:10px;color:var(--text-dim);font-size:13px}.gs-sync-status.error{color:var(--red)}.gs-sync-status.success{color:var(--green)}
+@media(max-width:600px){.section-capture-btn{padding:4px 7px}.capture-modal{padding:8px}.capture-dialog{padding:10px}.capture-preview{max-height:calc(92vh - 120px)}.gs-sync-modal{padding:8px}.gs-sync-box{padding:14px}}
 
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .stat-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px}
@@ -867,6 +868,7 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   <div class="section-title">Trade Log</div>
   <div class="action-bar">
     <button class="action-btn" onclick="exportCSV()">Export CSV</button>
+    <button class="action-btn" onclick="openGoogleSheetsSync()">Google Sheets</button>
     <button class="action-btn" onclick="importCSV()">Import CSV</button>
     <button class="action-btn danger" onclick="resetAll()">Xóa lịch sử trade</button>
   </div>
@@ -903,6 +905,21 @@ body.focus-mode .focus-sound-toggle{display:inline-flex;align-items:center;gap:5
   </div>
   <div class="rp-snapshot" id="rpSnapshot"></div>
   <div class="rp-insights" id="rpInsights"></div>
+</div>
+
+<div id="googleSheetsSyncModal" class="gs-sync-modal" hidden data-html2canvas-ignore="true">
+  <div class="gs-sync-box" role="dialog" aria-modal="true" aria-labelledby="gsSyncTitle">
+    <h3 id="gsSyncTitle">Đồng bộ Google Sheets</h3>
+    <p>Dán link Google Sheet có sẵn, hoặc tạo một Sheet mới. Mỗi lần đồng bộ, app cập nhật tab Trades theo Trade Log hiện tại; các tab khác được giữ nguyên.</p>
+    <input id="googleSheetUrl" type="text" placeholder="Dán link Google Sheet hoặc ID tại đây" autocomplete="off">
+    <div class="gs-sync-actions">
+      <button class="action-btn" type="button" onclick="createGoogleSheet()">Tạo Google Sheet mới</button>
+      <button class="action-btn" type="button" onclick="syncGoogleSheet()">Đồng bộ</button>
+      <a id="googleSheetOpenLink" class="action-btn" href="#" target="_blank" rel="noopener" hidden style="text-decoration:none">Mở Google Sheet</a>
+      <button class="action-btn" type="button" onclick="closeGoogleSheetsSync()">Đóng</button>
+    </div>
+    <div id="googleSheetsSyncStatus" class="gs-sync-status" role="status" aria-live="polite"></div>
+  </div>
 </div>
 
 <footer class="journal-footer" aria-hidden="true">
@@ -965,6 +982,7 @@ function applyRemoteJournal(remote) {
   var cachedQuotes = Array.isArray(data.quotes) ? data.quotes.slice() : [];
   data = remote;
   if (!data.trades) data.trades = [];
+  if (data.googleSheetId === undefined) data.googleSheetId = '';
   if (!data.portfolio) data.portfolio = [];
   if (!data.setups) data.setups = [];
   if (!Array.isArray(data.quotes) || !data.quotes.length) data.quotes = cachedQuotes.length ? cachedQuotes : ['"Discipline is the bridge between goals and achievement."'];
@@ -1061,6 +1079,7 @@ var data = {
     { text: 'Emotional state stable (no FOMO / revenge)' }
   ]},
   trades: [],
+  googleSheetId: '',
   setups: [],
   quotes: ['"Discipline is the bridge between goals and achievement."'],
   currentQuoteIdx: 0,
@@ -1086,6 +1105,7 @@ function load() {
     if (backup) { try { var bd = JSON.parse(backup); if (bd.trades && bd.trades.length > 0) data = bd; } catch(e3) {} }
   }
   if (!data.trades) data.trades = [];
+  if (data.googleSheetId === undefined) data.googleSheetId = '';
   if (!data.initialCapital) data.initialCapital = 0;
   if (!data.riskPercent) data.riskPercent = 0;
   if (data.profitGoalPct === undefined) data.profitGoalPct = 0;
@@ -3060,10 +3080,7 @@ function csvEscape(value) {
 
 function exportCSV() {
   if (data.trades.length === 0) { showToast('No trades to export', 'error'); return; }
-  var rows = [['Mã lệnh','Ngày','Cặp giao dịch','Bias','Thời gian vào lệnh','Thời gian chốt lệnh','Giá vào lệnh','Giá chốt lệnh','Mô hình vào lệnh','Cấu trúc/khung thời gian','Tư duy','Kết quả','RR','Lãi/lỗ','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Trước khi vào lệnh','Trong khi có lệnh','Sau khi chốt lệnh','Tuân thủ kế hoạch','Chấm điểm bản thân','Link TradingView']];
-  data.trades.forEach(function(t) {
-    rows.push([t.id, t.date, t.pair || '', t.bias || '', t.time || '', t.exitTime || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.entryReason || '', t.exitReason || '', t.lesson || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.planCompliance || '', t.selfRating || '', t.chartLink || '']);
-  });
+  var rows = getTradeExportRows();
   var csv = rows.map(function(row) { return row.map(csvEscape).join(','); }).join('\r\n');
   var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a');
@@ -3072,6 +3089,145 @@ function exportCSV() {
   a.click();
   URL.revokeObjectURL(a.href);
   showToast('CSV exported', 'success');
+}
+
+function getTradeExportRows() {
+  var rows = [['Mã lệnh','Ngày','Cặp giao dịch','Bias','Thời gian vào lệnh','Thời gian chốt lệnh','Giá vào lệnh','Giá chốt lệnh','Mô hình vào lệnh','Cấu trúc/khung thời gian','Tư duy','Kết quả','RR','Lãi/lỗ','Lý do vào lệnh','Lý do chốt lệnh','Rút kinh nghiệm','Trước khi vào lệnh','Trong khi có lệnh','Sau khi chốt lệnh','Tuân thủ kế hoạch','Chấm điểm bản thân','Link TradingView']];
+  data.trades.forEach(function(t) {
+    rows.push([t.id, t.date, t.pair || '', t.bias || '', t.time || '', t.exitTime || '', t.entry || '', t.exitPrice || '', t.entryModel || '', t.entryStructure || '', t.mindset || '', t.result || '', t.rMultiple, Math.round(calcPnl(t)), t.entryReason || '', t.exitReason || '', t.lesson || '', t.psychologyBefore || '', t.psychologyDuring || '', t.psychologyAfter || '', t.planCompliance || '', t.selfRating || '', t.chartLink || '']);
+  });
+  return rows;
+}
+
+var googleSheetsAccessToken = '';
+var googleSheetsAccessTokenExpiresAt = 0;
+
+function openGoogleSheetsSync() {
+  var input = document.getElementById('googleSheetUrl');
+  var modal = document.getElementById('googleSheetsSyncModal');
+  input.value = data.googleSheetId ? 'https://docs.google.com/spreadsheets/d/' + data.googleSheetId + '/edit' : '';
+  var openLink = document.getElementById('googleSheetOpenLink');
+  openLink.hidden = !data.googleSheetId;
+  if (data.googleSheetId) openLink.href = input.value;
+  document.getElementById('googleSheetsSyncStatus').textContent = '';
+  document.getElementById('googleSheetsSyncStatus').className = 'gs-sync-status';
+  modal.hidden = false;
+  input.focus();
+}
+
+function closeGoogleSheetsSync() {
+  document.getElementById('googleSheetsSyncModal').hidden = true;
+}
+
+function setGoogleSheetsStatus(message, type) {
+  var status = document.getElementById('googleSheetsSyncStatus');
+  status.textContent = message;
+  status.className = 'gs-sync-status' + (type ? ' ' + type : '');
+}
+
+function parseGoogleSheetId(value) {
+  var text = (value || '').trim();
+  var match = text.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if (match) return match[1];
+  return /^[a-zA-Z0-9_-]{20,}$/.test(text) ? text : '';
+}
+
+function getGoogleSheetsAccessToken() {
+  if (googleSheetsAccessToken && Date.now() < googleSheetsAccessTokenExpiresAt) return Promise.resolve(googleSheetsAccessToken);
+  var user = fbAuth.currentUser;
+  if (!user) return Promise.reject(new Error('Hãy đăng nhập Google vào Trading Journal trước.'));
+  var provider = new firebase.auth.GoogleAuthProvider();
+  provider.addScope('https://www.googleapis.com/auth/spreadsheets');
+  return user.reauthenticateWithPopup(provider).then(function(result) {
+    var credential = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+    if (!credential || !credential.accessToken) throw new Error('Google chưa cấp quyền truy cập Sheets.');
+    googleSheetsAccessToken = credential.accessToken;
+    googleSheetsAccessTokenExpiresAt = Date.now() + 50 * 60 * 1000;
+    return googleSheetsAccessToken;
+  });
+}
+
+function googleSheetsRequest(token, url, options) {
+  options = options || {};
+  options.headers = Object.assign({}, options.headers || {}, { Authorization: 'Bearer ' + token });
+  if (options.body && !options.headers['Content-Type']) options.headers['Content-Type'] = 'application/json';
+  return fetch(url, options).then(function(response) {
+    return response.text().then(function(text) {
+      var payload = {};
+      try { payload = text ? JSON.parse(text) : {}; } catch(e) { payload = {}; }
+      if (!response.ok) throw new Error(payload.error && payload.error.message ? payload.error.message : 'Google Sheets API error (' + response.status + ')');
+      return payload;
+    });
+  });
+}
+
+function writeTradesToGoogleSheet(token, spreadsheetId) {
+  var base = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(spreadsheetId);
+  return googleSheetsRequest(token, base + '?fields=sheets.properties.title,sheets.properties.sheetId', { method: 'GET' }).then(function(metadata) {
+    var tradesTab = (metadata.sheets || []).find(function(sheet) { return sheet.properties && sheet.properties.title === 'Trades'; });
+    if (tradesTab) return 'Trades';
+    return googleSheetsRequest(token, base + ':batchUpdate', {
+      method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: 'Trades' } } }] })
+    }).then(function() { return 'Trades'; });
+  }).then(function(sheetTitle) {
+    var range = "'" + sheetTitle.replace(/'/g, "''") + "'!A:W";
+    var encodedRange = encodeURIComponent(range);
+    return googleSheetsRequest(token, base + '/values/' + encodedRange + ':clear', { method: 'POST', body: '{}' }).then(function() {
+      return googleSheetsRequest(token, base + '/values/' + encodedRange + '?valueInputOption=RAW', {
+        method: 'PUT', body: JSON.stringify({ majorDimension: 'ROWS', values: getTradeExportRows() })
+      });
+    });
+  });
+}
+
+function createGoogleSheet() {
+  setGoogleSheetsStatus('Đang xin quyền Google Sheets…');
+  getGoogleSheetsAccessToken().then(function(token) {
+    setGoogleSheetsStatus('Đang tạo bảng tính…');
+    return googleSheetsRequest(token, 'https://sheets.googleapis.com/v4/spreadsheets', {
+      method: 'POST',
+      body: JSON.stringify({ properties: { title: 'Trading Journal' }, sheets: [{ properties: { title: 'Trades' } }] })
+    }).then(function(sheet) {
+      if (!sheet.spreadsheetId) throw new Error('Google không trả về ID của Sheet mới.');
+      data.googleSheetId = sheet.spreadsheetId;
+      save();
+      document.getElementById('googleSheetUrl').value = sheet.spreadsheetUrl || 'https://docs.google.com/spreadsheets/d/' + sheet.spreadsheetId + '/edit';
+      var openLink = document.getElementById('googleSheetOpenLink'); openLink.href = document.getElementById('googleSheetUrl').value; openLink.hidden = false;
+      setGoogleSheetsStatus('Đã tạo Sheet. Đang đồng bộ trade…');
+      return writeTradesToGoogleSheet(token, sheet.spreadsheetId).then(function() {
+        setGoogleSheetsStatus('Đã tạo và đồng bộ ' + data.trades.length + ' lệnh.', 'success');
+      });
+    });
+  }).catch(function(error) {
+    console.error('Google Sheets create error:', error);
+    setGoogleSheetsStatus(formatGoogleSheetsError(error), 'error');
+  });
+}
+
+function syncGoogleSheet() {
+  var enteredValue = document.getElementById('googleSheetUrl').value.trim();
+  var spreadsheetId = enteredValue ? parseGoogleSheetId(enteredValue) : data.googleSheetId;
+  if (!spreadsheetId) { setGoogleSheetsStatus('Dán link Google Sheet hoặc bấm Tạo Google Sheet mới trước nhé.', 'error'); return; }
+  setGoogleSheetsStatus('Đang xin quyền Google Sheets…');
+  getGoogleSheetsAccessToken().then(function(token) {
+    setGoogleSheetsStatus('Đang đồng bộ ' + data.trades.length + ' lệnh…');
+    return writeTradesToGoogleSheet(token, spreadsheetId).then(function() {
+      if (data.googleSheetId !== spreadsheetId) { data.googleSheetId = spreadsheetId; save(); }
+      var sheetLink = document.getElementById('googleSheetOpenLink'); sheetLink.href = 'https://docs.google.com/spreadsheets/d/' + spreadsheetId + '/edit'; sheetLink.hidden = false;
+      setGoogleSheetsStatus('Đồng bộ xong ' + data.trades.length + ' lệnh.', 'success');
+    });
+  }).catch(function(error) {
+    console.error('Google Sheets sync error:', error);
+    setGoogleSheetsStatus(formatGoogleSheetsError(error), 'error');
+  });
+}
+
+function formatGoogleSheetsError(error) {
+  var message = error && error.message ? error.message : String(error || 'Lỗi không xác định');
+  if (/API has not been used|accessNotConfigured|Sheets API/i.test(message)) return 'Cần bật Google Sheets API trong Google Cloud project Firebase rồi thử lại.';
+  if (/permission|forbidden|not have permission|does not exist/i.test(message)) return 'Không có quyền sửa Sheet này. Hãy kiểm tra đúng tài khoản Google và quyền chỉnh sửa.';
+  if (/popup|closed|cancel/i.test(message)) return 'Cửa sổ cấp quyền đã bị đóng hoặc hủy.';
+  return 'Đồng bộ lỗi: ' + message;
 }
 
 function importCSV() { document.getElementById('csvFileInput').click(); }
