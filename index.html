@@ -2272,7 +2272,7 @@ function renderTable() {
       '<td>' + (t.pair || '-') + '</td>' +
       '<td class="bias-' + (t.bias || '').toLowerCase() + '">' + (t.bias || '-') + '</td>' +
       '<td>' + (t.entry || '-') + '</td>' +
-      '<td>' + (formatTradeDateTime(t.exitDate || (t.exitTime ? t.date : ''), t.exitTime) || '-') + (t.exitPrice ? '<br>' + t.exitPrice : '') + '</td>' +
+      '<td>' + (t.exitPrice || '-') + '</td>' +
       '<td class="res-' + (t.result || '').toLowerCase() + '">' + t.result + '</td>' +
       '<td class="r-' + (t.rMultiple > 0 ? 'pos' : (t.rMultiple < 0 ? 'neg' : 'zero')) + '">' + t.rMultiple + '</td>' +
       '<td class="' + pc + '">' + (pnl >= 0 ? '+' : '') + Math.round(pnl) + '</td>' +
