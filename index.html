@@ -10,20 +10,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#000;--card:#0d0d0d;--card2:#141414;--border:#1a1a1a;--border2:#252525;--gold:#c9a84c;--gold-dim:rgba(201,168,76,.15);--text:#e0e0e0;--text-dim:#555;--green:#4caf50;--red:#ef5350;--yellow:#ffc107;--radius:6px;--font:Arial,sans-serif;--scrollbar-thumb:#2a2a2a;--pnl-pos-bg:rgba(76,175,80,.1);--pnl-neg-bg:rgba(239,83,80,.1);--pnl-be-bg:rgba(255,193,7,.06);--row-even:rgba(255,255,255,.012);--row-border:rgba(255,255,255,.025);--shadow:rgba(0,0,0,.5);--journal-width:1100px;--ambient-gutter:max(0px,calc((100vw - 1132px)/2))}
+:root{--bg:#000;--card:#0d0d0d;--card2:#141414;--border:#1a1a1a;--border2:#252525;--gold:#c9a84c;--gold-dim:rgba(201,168,76,.15);--text:#e0e0e0;--text-dim:#555;--green:#4caf50;--red:#ef5350;--yellow:#ffc107;--radius:6px;--font:Arial,sans-serif;--scrollbar-thumb:#2a2a2a;--pnl-pos-bg:rgba(76,175,80,.1);--pnl-neg-bg:rgba(239,83,80,.1);--pnl-be-bg:rgba(255,193,7,.06);--row-even:rgba(255,255,255,.012);--row-border:rgba(255,255,255,.025);--shadow:rgba(0,0,0,.5);--ambient-gutter:max(0px,calc((100vw - 1132px)/2))}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;padding:16px;max-width:1100px;margin:0 auto}
-@media(min-width:1900px){:root{--journal-width:min(1640px,calc(100vw - 660px));--ambient-gutter:max(0px,calc((100vw - var(--journal-width))/2 - 300px))}body,body.focus-mode{width:var(--journal-width);max-width:var(--journal-width)}.investor-portrait-rail{left:calc((100vw - var(--journal-width))/2 - 300px)}.investor-quote-rail{right:calc((100vw - var(--journal-width))/2 - 300px)}}
-.wide-scenery{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.6}
-.wide-scenery svg{position:absolute;top:0;width:var(--ambient-gutter);height:100vh;min-height:100vh;overflow:visible}
-.wide-scenery .scenery-left{left:0}.wide-scenery .scenery-right{right:0;transform:scaleX(-1)}
-.wide-scenery .contours{fill:none;stroke:rgba(157,174,158,.075);stroke-width:1.1;vector-effect:non-scaling-stroke}
-.wide-scenery .ridge{fill:rgba(86,111,96,.055)}
-@media(min-width:2200px){.wide-scenery{display:block}}
+@media(min-width:1900px){:root{--ambient-gutter:max(0px,calc((100vw - 1240px)/2 - 300px))}body{max-width:1240px}}
 .seasonal-effects{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .seasonal-side{position:absolute;inset:0 auto 0 0;width:var(--ambient-gutter);overflow:hidden}
 .seasonal-side-right{left:auto;right:0}
-.season-particle{position:absolute;left:var(--px);top:var(--py);animation:var(--season-animation) var(--duration) var(--delay) infinite;will-change:transform,opacity}
-.season-christmas .season-particle{width:4px;height:4px;border-radius:50%;background:rgba(222,237,245,.55);box-shadow:0 0 9px rgba(210,230,241,.32)}
+.season-particle{position:absolute;left:var(--px);top:var(--py);opacity:.62;animation:var(--season-animation) var(--duration) var(--delay) infinite;will-change:transform,opacity}
+.season-christmas .season-particle{width:5px;height:5px;border-radius:50%;background:rgba(222,237,245,.72);box-shadow:0 0 9px rgba(210,230,241,.42)}
 @keyframes season-snow{0%{transform:translate3d(0,-6vh,0);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translate3d(var(--drift),108vh,0);opacity:0}}
 .season-tet .season-particle{width:7px;height:12px;border-radius:80% 15% 80% 15%;background:rgba(232,188,66,.52);box-shadow:0 0 8px rgba(232,188,66,.15)}
 .season-tet .season-particle:nth-child(3n){background:rgba(191,73,62,.5)}
@@ -36,7 +30,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16
 @keyframes season-heart{0%{transform:translate3d(0,108vh,0) rotate(-10deg);opacity:0}15%{opacity:.6}100%{transform:translate3d(var(--drift),-12vh,0) rotate(12deg);opacity:0}}
 .season-halloween .season-particle{width:4px;height:4px;border-radius:50%;background:#d58a42;box-shadow:0 0 10px 3px rgba(213,138,66,.24)}
 @keyframes season-ember{0%,100%{transform:translate3d(0,0,0);opacity:.15}50%{transform:translate3d(var(--drift),-18px,0);opacity:.72}}
-@media(prefers-reduced-motion:reduce){.season-particle{animation:none!important;will-change:auto}.wide-scenery{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.season-particle{animation:none!important;will-change:auto}}
 *{font-size:inherit}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:var(--bg)}
@@ -90,11 +84,6 @@ html[data-day-phase="night"]{--horizon-sky:rgba(75,102,152,.16);--horizon-sun:#a
 .header-line{width:40px;height:2px;background:var(--gold);margin:8px auto 16px;border-radius:1px}
 .header-line{position:relative;width:86px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.62),transparent)}
 .header-line::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid rgba(201,168,76,.6);background:var(--bg)}
-.journal-footer{position:relative;width:100%;height:112px;margin:28px 0 8px;overflow:hidden;opacity:.68;mask-image:linear-gradient(to bottom,transparent 0%,#000 28%,rgba(0,0,0,.86) 82%,transparent 100%)}
-.journal-footer::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.16) 18%,rgba(201,168,76,.12) 82%,transparent)}
-.journal-footer::after{content:"";position:absolute;left:50%;bottom:7px;width:4px;height:4px;border-radius:50%;background:rgba(201,168,76,.3);box-shadow:0 0 12px rgba(201,168,76,.16)}
-.journal-footer svg{display:block;width:100%;height:100%}
-.journal-footer path{fill:none;stroke:rgba(169,178,165,.16);stroke-width:1;vector-effect:non-scaling-stroke}
 
 .section{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
 .section::before,.section::after{content:"";position:absolute;width:10px;height:10px;opacity:.2;pointer-events:none;transition:opacity .25s ease}
@@ -622,10 +611,6 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
 </head>
 <body>
 
-<div class="wide-scenery" aria-hidden="true">
-  <svg class="scenery-left" viewBox="0 0 320 1000" preserveAspectRatio="none"><path class="ridge" d="M0 520 Q70 470 130 520 T320 505 V1000 H0Z"/><path class="ridge" d="M0 610 Q80 560 170 620 T320 590 V1000 H0Z"/><g class="contours"><path d="M-30 270 C45 190 155 215 230 174 S340 120 370 82"/><path d="M-35 300 C42 218 152 242 226 202 S337 147 366 111"/><path d="M-38 333 C38 250 150 272 220 233 S330 178 360 142"/><path d="M-40 690 C35 630 130 643 190 604 S300 545 360 558"/><path d="M-40 724 C35 664 132 677 194 638 S304 579 365 593"/><path d="M-42 759 C34 698 134 712 198 672 S308 614 370 628"/><path d="M10 430 C75 385 145 390 203 352 S285 295 340 310"/><path d="M10 462 C75 417 148 422 207 384 S289 327 344 342"/></g></svg>
-  <svg class="scenery-right" viewBox="0 0 320 1000" preserveAspectRatio="none"><path class="ridge" d="M0 520 Q70 470 130 520 T320 505 V1000 H0Z"/><path class="ridge" d="M0 610 Q80 560 170 620 T320 590 V1000 H0Z"/><g class="contours"><path d="M-30 270 C45 190 155 215 230 174 S340 120 370 82"/><path d="M-35 300 C42 218 152 242 226 202 S337 147 366 111"/><path d="M-38 333 C38 250 150 272 220 233 S330 178 360 142"/><path d="M-40 690 C35 630 130 643 190 604 S300 545 360 558"/><path d="M-40 724 C35 664 132 677 194 638 S304 579 365 593"/><path d="M-42 759 C34 698 134 712 198 672 S308 614 370 628"/><path d="M10 430 C75 385 145 390 203 352 S285 295 340 310"/><path d="M10 462 C75 417 148 422 207 384 S289 327 344 342"/></g></svg>
-</div>
 <div class="seasonal-effects" id="seasonalEffects" aria-hidden="true"><div class="seasonal-side seasonal-side-left"></div><div class="seasonal-side seasonal-side-right"></div></div>
 
 <div id="authGate" class="auth-gate"><div class="auth-gate-card"><h2>Trading Journal</h2><p>Sign in with Google to keep your journal private and sync it across your devices.</p><button class="auth-google-button" type="button" onclick="signInWithGoogle()">Continue with Google</button><div id="authGateStatus" class="auth-gate-status">Checking secure session…</div></div></div>
@@ -949,22 +934,6 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
     <div id="googleSheetsSyncStatus" class="gs-sync-status" role="status" aria-live="polite"></div>
   </div>
 </div>
-
-<footer class="journal-footer" aria-hidden="true">
-  <svg viewBox="0 0 1000 140" preserveAspectRatio="none" focusable="false">
-    <path d="M-30 49 C28 5 122 4 190 39 C255 72 229 119 155 126 C76 134 22 101 -30 111"/>
-    <path d="M-24 58 C34 20 119 18 177 47 C226 72 207 109 151 116 C84 124 29 98 -24 104"/>
-    <path d="M-17 68 C38 34 115 32 164 55 C201 74 185 99 148 106 C94 116 37 94 -17 97"/>
-    <path d="M-10 78 C43 48 110 46 151 64 C177 76 166 92 143 97 C101 107 46 90 -10 90"/>
-    <path d="M1030 38 C966 0 875 7 817 42 C758 77 785 119 857 127 C925 135 979 102 1030 113"/>
-    <path d="M1023 50 C966 15 882 19 832 49 C785 77 804 108 860 116 C922 125 974 99 1023 104"/>
-    <path d="M1016 62 C963 31 887 33 846 56 C810 76 825 99 862 106 C913 116 967 94 1016 96"/>
-    <path d="M1010 73 C958 47 891 47 855 65 C830 78 841 94 864 99 C906 108 960 89 1010 89"/>
-    <path d="M292 122 C364 105 379 56 452 53 C523 50 545 105 618 105 C664 105 691 83 724 67"/>
-    <path d="M321 129 C379 111 398 70 454 67 C513 64 535 113 608 114 C652 115 681 96 708 81"/>
-    <path d="M350 136 C397 119 416 84 459 81 C505 78 529 121 599 123 C639 124 667 109 692 96"/>
-  </svg>
-</footer>
 
 </div>
 
@@ -3801,7 +3770,7 @@ fbAuth.onAuthStateChanged(function(user) {
     for(var yr=y-1;yr<=y+1;yr++){var tet=findLunarDay(yr,1,1,1,15,3,10);if(tet){var t0=new Date(tet);t0.setDate(t0.getDate()-14);var t1=new Date(tet);t1.setDate(t1.getDate()+10);if(inRange(today,t0,t1))return'tet';}var fullMoon=findLunarDay(yr,8,15,8,1,10,31);if(fullMoon){var m0=new Date(fullMoon);m0.setDate(m0.getDate()-7);if(inRange(today,m0,fullMoon))return'midautumn';}}
     if(today.getMonth()===1&&today.getDate()===14)return'valentine';if(today.getMonth()===9&&today.getDate()===31)return'halloween';return'';}
   var seasonConfig={christmas:{count:36,animation:'season-snow'},tet:{count:26,animation:'season-petal'},midautumn:{count:14,animation:'season-lantern'},valentine:{count:16,animation:'season-heart'},halloween:{count:23,animation:'season-ember'}};
-  function applySeason(){var today=new Date(),season=currentSeason(today);if(season===activeSeason)return;activeSeason=season;effects.className='seasonal-effects'+(season?' season-'+season:'');effects.setAttribute('data-season',season||'');if(left)left.replaceChildren();if(right)right.replaceChildren();if(!season)return;var config=seasonConfig[season],reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;
+  function applySeason(){var today=new Date(),season=currentSeason(today);if(season===activeSeason)return;activeSeason=season;effects.className='seasonal-effects'+(season?' season-'+season:'');effects.setAttribute('data-season',season||'');if(left)left.replaceChildren();if(right)right.replaceChildren();if(!season)return;var config=seasonConfig[season];
     for(var i=0;i<config.count;i++){var node=document.createElement('i');node.className='season-particle';node.style.setProperty('--px',(5+Math.random()*90)+'%');node.style.setProperty('--py',(Math.random()*100)+'vh');node.style.setProperty('--drift',((Math.random()*100)-50)+'px');node.style.setProperty('--duration',(season==='halloween'?12+Math.random()*20:20+Math.random()*34)+'s');node.style.setProperty('--delay',(-Math.random()*45)+'s');node.style.setProperty('--season-animation',config.animation);(i%2?left:right).appendChild(node);}
   }
   applySeason();window.setInterval(applySeason,30*60*1000);
