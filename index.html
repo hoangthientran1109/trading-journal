@@ -619,6 +619,23 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
   .pr-status-item .ps-title{font-size:10px}
   .pr-status-item .ps-msg{font-size:12px}
 }
+.gal-day{margin-bottom:18px}
+.gal-day h3{font-size:15px;color:var(--gold);border-bottom:1px solid var(--border2);padding-bottom:6px;margin:0 0 10px}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gal-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;color:var(--text-dim);font:600 12px var(--font)}
+.gal-item:hover{border-color:var(--gold)}
+.gal-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:4px;margin-bottom:6px}
+.gal-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border2);padding-bottom:6px;margin-bottom:10px}
+.gal-day-head h3{border:0;padding:0;margin:0}
+.gal-card{display:flex;flex-direction:column;gap:5px;min-width:0}
+.gal-del{border:1px solid var(--border2);border-radius:5px;background:transparent;color:var(--red);padding:5px 10px;cursor:pointer;font:600 12px var(--font)}
+.gal-del:hover{border-color:var(--red);background:rgba(239,83,80,.1)}
+.gal-empty{color:var(--text-dim);text-align:center;padding:40px 10px}
+.gal-box{width:min(100%,1400px);height:94vh}
+.gal-view{flex:1;overflow:auto;min-height:0;text-align:center}
+.gal-view img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.gal-view img.zoom{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+@media(max-width:600px){.gal-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -691,12 +708,16 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
 
 <div class="tab-bar">
   <div class="tab-bar-left">
+    <button class="tab-btn active" type="button" data-tab="journal" onclick="tjGallery.show('journal')">Journal</button>
+    <button class="tab-btn" type="button" data-tab="gallery" onclick="tjGallery.show('gallery')">Gallery</button>
     <button class="action-btn gallery-toolbar-button" type="button" onclick="openInvestorManager()">＋ Add investor</button>
   </div>
   <div class="auth-identity" id="authIdentity" hidden><span id="authUserEmail"></span><button type="button" onclick="signOutGoogle()">Sign out</button></div>
   <button class="focus-toggle" id="focusToggle" type="button" onclick="toggleFocusMode()" aria-pressed="false" title="Focus mode">◎ Focus</button>
   <div class="focus-sound-control" id="focusSoundControl"><select id="focusSoundSelect" aria-label="Chọn âm thanh thư giãn" onchange="changeFocusSound(this.value)"><option value="rain">Mưa nhẹ</option><option value="cafe">Café in Paris</option><option value="beach">Sandy beach</option><option value="trail">Morning trail</option><option value="garden">Japanese garden</option><option value="groove">Waking groove</option><option value="snow">After snow</option><option value="summer">Summer shake</option><option value="autumn">Autumn whisper</option></select><button class="focus-sound-toggle" id="focusSoundToggle" type="button" onclick="toggleFocusSound()" aria-pressed="false" title="Bật hoặc tắt âm thanh tập trung">♫ Tắt</button></div>
 </div>
+
+<div id="galleryTab" hidden><div id="galList"></div></div>
 
 <div id="journalTab">
 <div class="calm-horizon" id="calmHorizon" aria-hidden="true"><div class="calm-horizon-stars"></div><div class="calm-horizon-clouds"><i></i><i></i></div><div class="calm-horizon-moon"></div><div class="calm-horizon-sun"></div><div class="calm-horizon-ridge"></div><div class="calm-horizon-mist"></div><div class="calm-horizon-ridge front"></div><div class="calm-horizon-mist front"></div><div class="calm-horizon-moon-reflection"></div><div class="calm-horizon-fireflies"><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -3756,9 +3777,10 @@ fbAuth.onAuthStateChanged(function(user) {
       },
       ignoreElements: function(element) { return element.hasAttribute && element.hasAttribute('data-html2canvas-ignore'); }
     }).then(function(canvas) {
-      var date = new Date().toISOString().slice(0, 10);
+      var date = new Date().toLocaleDateString('en-CA');
       var filename = 'trading-journal-' + safeFileName(section.id || title) + '-' + date + '.png';
       showCapturePreview(canvas.toDataURL('image/png'), filename, title);
+      if (window.tjGallery) window.tjGallery.add(canvas);
     }).catch(function(error) {
       console.error('Section screenshot failed:', error);
       alert('Chưa chụp được section này. Thử lại sau vài giây nhé.');
@@ -3922,6 +3944,175 @@ fbAuth.onAuthStateChanged(function(user) {
     var wasPlaying=!!focusAudioContext;if(wasPlaying){stopFocusSound();startFocusSound();}else syncFocusButtons();
   };
   syncFocusButtons();
+})();
+</script>
+<script>
+(function() {
+  var dbPromise, items = [];
+  function idb() {
+    return dbPromise || (dbPromise = new Promise(function(ok, no) {
+      var r = indexedDB.open('tjGallery', 1);
+      r.onupgradeneeded = function() { r.result.createObjectStore('shots', { keyPath: 'id' }); };
+      r.onsuccess = function() { ok(r.result); };
+      r.onerror = function() { no(r.error); };
+    }));
+  }
+  function store(mode, fn) {
+    return idb().then(function(db) { return new Promise(function(ok, no) {
+      var t = db.transaction('shots', mode), r = fn(t.objectStore('shots'));
+      t.oncomplete = function() { ok(r && r.result); };
+      t.onerror = t.onabort = function() { no(t.error); };
+    }); });
+  }
+  function put(x) { return store('readwrite', function(s) { return s.put(x); }); }
+  function drop(id) { return store('readwrite', function(s) { return s.delete(id); }); }
+  function uid() { return fbCurrentUser ? fbCurrentUser.uid : ''; }
+  function ref(path) { return fbDb.ref('users/' + uid() + '/gallery/' + path); }
+  function localAll() {
+    return store('readonly', function(s) { return s.getAll(); }).then(function(a) {
+      return a.filter(function(x) { return x.uid === uid(); });
+    });
+  }
+  function upload(x) {
+    var u = {};
+    u['meta/' + x.id] = { ts: x.ts, thumb: x.thumb };
+    u['images/' + x.id] = x.full;
+    return ref('').update(u).then(function() { x.pending = false; return put(x); });
+  }
+  function shrink(canvas, width, quality) {
+    var k = Math.min(1, width / canvas.width), c = document.createElement('canvas');
+    c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k);
+    c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', quality);
+  }
+  function add(canvas) {
+    if (!uid()) return;
+    var ts = Date.now();
+    var x = { id: 's' + ts, uid: uid(), ts: ts, full: shrink(canvas, 1800, 0.85), thumb: shrink(canvas, 420, 0.7), pending: true };
+    put(x).then(function() {
+      showToast('Đã lưu ảnh vào Gallery', 'success');
+      upload(x).catch(function(e) { console.error(e); showToast('Ảnh mới lưu trên máy này, chưa đồng bộ được lên cloud', 'error'); });
+      render();
+    }).catch(function(e) { console.error(e); showToast('Không lưu được ảnh vào Gallery', 'error'); });
+  }
+  function sync() {
+    if (!uid()) return Promise.resolve();
+    var me = uid();
+    return ref('meta').once('value').then(function(snap) {
+      var remote = snap.val() || {};
+      return localAll().then(function(local) {
+        if (me !== uid()) return;
+        var have = {}, jobs = [];
+        local.forEach(function(x) {
+          have[x.id] = true;
+          if (x.pending) jobs.push(upload(x));
+          else if (!remote[x.id]) jobs.push(drop(x.id));
+        });
+        Object.keys(remote).forEach(function(id) {
+          if (!have[id]) jobs.push(put({ id: id, uid: me, ts: remote[id].ts, thumb: remote[id].thumb }));
+        });
+        return Promise.all(jobs);
+      });
+    }).catch(function(e) { console.error('Gallery sync:', e); showToast('Gallery chưa đồng bộ được. Kiểm tra mạng hoặc Firebase rules.', 'error'); });
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function dayLabel(ts) {
+    var d = new Date(ts);
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()] + ' ' + p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function timeLabel(ts) { var d = new Date(ts); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function render() {
+    return localAll().then(function(all) {
+      var list = document.getElementById('galList'), days = {}, order = [];
+      items = all.sort(function(a, b) { return a.ts - b.ts; });
+      list.textContent = '';
+      items.forEach(function(x) {
+        var k = dayLabel(x.ts);
+        if (!days[k]) { days[k] = []; order.unshift(k); }
+        days[k].push(x);
+      });
+      if (!order.length) list.appendChild(el('div', 'gal-empty', 'Chưa có ảnh nào. Bấm “▣ Chụp” ở Daily Trading Plan để lưu ảnh vào đây.'));
+      order.forEach(function(k) {
+        var sec = el('div', 'gal-day'), grid = el('div', 'gal-grid');
+        var head = el('div', 'gal-day-head'), all = el('button', 'gal-del', 'Xóa tất cả');
+        var shots = days[k].slice();
+        all.type = 'button';
+        all.onclick = function() { remove(shots, 'Xóa tất cả ' + shots.length + ' ảnh của ngày ' + k + '?'); };
+        head.appendChild(el('h3', '', k)); head.appendChild(all); sec.appendChild(head);
+        days[k].forEach(function(x, i) {
+          var b = el('button', 'gal-item'), img = el('img');
+          var name = 'Ảnh ' + (i + 1) + ' - ' + timeLabel(x.ts);
+          b.type = 'button'; img.src = x.thumb; img.alt = k + ' ' + name;
+          b.appendChild(img); b.appendChild(el('div', '', name));
+          b.onclick = function() { open(x, k + ' · ' + name); };
+          var card = el('div', 'gal-card'), del = el('button', 'gal-del', 'Xóa');
+          del.type = 'button';
+          del.setAttribute('aria-label', 'Xóa ' + name);
+          del.onclick = function() { remove([x], 'Xóa ' + name + ' (' + k + ')?'); };
+          card.appendChild(b); card.appendChild(del); grid.appendChild(card);
+        });
+        sec.appendChild(grid); list.appendChild(sec);
+      });
+    }).catch(function(e) { console.error(e); });
+  }
+  function remove(list, question, done) {
+    if (!window.confirm(question)) return;
+    var u = {};
+    list.forEach(function(x) {
+      if (!x.pending) { u['meta/' + x.id] = null; u['images/' + x.id] = null; }
+    });
+    var needCloud = Object.keys(u).length > 0;
+    if (needCloud && !navigator.onLine) { showToast('Cần có mạng để xóa ảnh', 'error'); return; }
+    (needCloud ? ref('').update(u) : Promise.resolve()).then(function() {
+      return Promise.all(list.map(function(x) { return drop(x.id); }));
+    }).then(function() { if (done) done(); render(); showToast('Đã xóa ' + list.length + ' ảnh', 'success'); })
+      .catch(function(e) { console.error(e); showToast('Chưa xóa được ảnh', 'error'); });
+  }
+  function open(x, title) {
+    var modal = el('div', 'capture-modal'), box = el('div', 'capture-dialog gal-box');
+    var head = el('div', 'capture-dialog-head'), view = el('div', 'gal-view'), img = el('img');
+    var down = el('a', 'capture-download', 'Tải ảnh'), del = el('button', '', 'Xóa'), close = el('button', '', 'Đóng');
+    var list = items.slice(), pos = list.indexOf(x);
+    function shut() { modal.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') shut(); }
+    head.appendChild(el('span', '', title)); head.appendChild(down); head.appendChild(del); head.appendChild(close);
+    img.src = x.thumb; img.alt = title; view.appendChild(img);
+    img.onclick = function() { img.classList.toggle('zoom'); };
+    function ready(full) { img.src = down.href = full; down.download = 'trading-plan-' + new Date(x.ts).toLocaleDateString('en-CA') + '-' + timeLabel(x.ts).replace(':', 'h') + '.jpg'; }
+    if (x.full) ready(x.full);
+    else ref('images/' + x.id).once('value').then(function(s) {
+      if (!s.val()) throw new Error('missing');
+      x.full = s.val(); ready(x.full); put(x);
+    }).catch(function(e) { console.error(e); showToast('Chưa tải được ảnh gốc', 'error'); });
+    close.onclick = shut;
+    del.onclick = function() { remove([x], 'Xóa ảnh này?', shut); };
+    modal.onclick = function(e) { if (e.target === modal) shut(); };
+    document.addEventListener('keydown', esc);
+    box.appendChild(head); box.appendChild(view); modal.appendChild(box); document.body.appendChild(modal);
+  }
+  function show(tab) {
+    var gal = tab === 'gallery';
+    if (gal && document.body.classList.contains('focus-mode')) window.toggleFocusMode();
+    document.getElementById('galleryTab').hidden = !gal;
+    document.getElementById('journalTab').style.display = gal ? 'none' : '';
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === tab); });
+    if (gal) render().then(sync).then(render);
+    else refreshAll();
+  }
+  document.getElementById('focusToggle').addEventListener('click', function() {
+    if (!document.getElementById('galleryTab').hidden) show('journal');
+  });
+  fbAuth.onAuthStateChanged(function() {
+    document.getElementById('galList').textContent = '';
+    if (!document.getElementById('galleryTab').hidden) render().then(sync).then(render);
+  });
+  window.tjGallery = { add: add, show: show };
 })();
 </script>
 </body>
