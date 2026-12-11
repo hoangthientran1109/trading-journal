@@ -626,7 +626,7 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
 .gal-item:hover{border-color:var(--gold)}
 .gal-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:4px;margin-bottom:6px}
 .gal-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border2);padding-bottom:6px;margin-bottom:10px}
-.gal-day-head h3.section-title{width:auto;margin:0}
+.gal-day-head h3.section-title{width:auto;margin:0;padding-bottom:0;border-bottom:0}
 .gal-card{display:flex;flex-direction:column;gap:5px;min-width:0}
 .gal-del{border:1px solid var(--border2);border-radius:5px;background:transparent;color:var(--red);padding:4px 10px;cursor:pointer;font:400 14px var(--font)}
 .gal-del:hover{border-color:var(--red);background:rgba(239,83,80,.1)}
@@ -636,6 +636,24 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
 .gal-view img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
 .gal-view img.zoom{max-width:none;max-height:none;width:200%;cursor:zoom-out}
 @media(max-width:600px){.gal-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px),(max-height:500px) and (pointer:coarse){
+  .investor-rail,.gallery-toolbar-button,#focusToggle,#focusSoundControl{display:none!important}
+  :root{--text-dim:#8a8a8a}
+  .tab-btn{padding:10px 14px;font-size:15px}
+  .tab-bar-left{gap:0}
+  .auth-identity{margin-left:auto}
+  #authUserEmail{display:none}
+  input,select,textarea{font-size:16px!important}
+  .action-btn,.rp-pill,.gal-del{min-height:36px}
+  .cal-table th.wk-col{width:40px}
+  .cal-table td{overflow:hidden}
+  .cal-table td:last-child{font-size:10px;letter-spacing:0}
+  .cal-table td:last-child *{font-size:10px!important;letter-spacing:0!important}
+  div:has(>#tradeTable){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #tradeTable{min-width:620px}
+  .capture-dialog-head{flex-wrap:wrap}
+  .capture-dialog-head span{flex:1 0 100%}
+}
 </style>
 </head>
 <body>
