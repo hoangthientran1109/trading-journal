@@ -622,13 +622,13 @@ body.focus-mode .focus-sound-control{display:inline-flex;align-items:center;gap:
 .gal-day{margin-bottom:18px}
 .gal-day h3{font-size:15px;color:var(--gold);border-bottom:1px solid var(--border2);padding-bottom:6px;margin:0 0 10px}
 .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.gal-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;color:var(--text-dim);font:600 12px var(--font)}
+.gal-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;color:var(--text);font:400 14px var(--font)}
 .gal-item:hover{border-color:var(--gold)}
 .gal-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:4px;margin-bottom:6px}
 .gal-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border2);padding-bottom:6px;margin-bottom:10px}
-.gal-day-head h3{border:0;padding:0;margin:0}
+.gal-day-head h3.section-title{width:auto;margin:0}
 .gal-card{display:flex;flex-direction:column;gap:5px;min-width:0}
-.gal-del{border:1px solid var(--border2);border-radius:5px;background:transparent;color:var(--red);padding:5px 10px;cursor:pointer;font:600 12px var(--font)}
+.gal-del{border:1px solid var(--border2);border-radius:5px;background:transparent;color:var(--red);padding:4px 10px;cursor:pointer;font:400 14px var(--font)}
 .gal-del:hover{border-color:var(--red);background:rgba(239,83,80,.1)}
 .gal-empty{color:var(--text-dim);text-align:center;padding:40px 10px}
 .gal-box{width:min(100%,1400px);height:94vh}
@@ -4044,7 +4044,7 @@ fbAuth.onAuthStateChanged(function(user) {
         var shots = days[k].slice();
         all.type = 'button';
         all.onclick = function() { remove(shots, 'Xóa tất cả ' + shots.length + ' ảnh của ngày ' + k + '?'); };
-        head.appendChild(el('h3', '', k)); head.appendChild(all); sec.appendChild(head);
+        head.appendChild(el('h3', 'section-title', k)); head.appendChild(all); sec.appendChild(head);
         days[k].forEach(function(x, i) {
           var b = el('button', 'gal-item'), img = el('img');
           var name = 'Ảnh ' + (i + 1) + ' - ' + timeLabel(x.ts);
